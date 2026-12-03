@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>For Family Child Care Providers | Family Child Care SF</title>
+  <meta name="description" content="Tools from the Family Child Care Association of San Francisco to help families find your program.">
+  <link rel="canonical" href="https://familychildcaresf.com/providers/">
+  <link rel="alternate" hreflang="en" href="https://familychildcaresf.com/providers/">
+  <link rel="alternate" hreflang="es" href="https://familychildcaresf.com/es/providers/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://familychildcaresf.com/zh/providers/">
+  <link rel="alternate" hreflang="x-default" href="https://familychildcaresf.com/providers/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://familychildcaresf.com/providers/">
+  <meta property="og:title" content="For Family Child Care Providers | Family Child Care SF">
+  <meta property="og:description" content="Tools from the Family Child Care Association of San Francisco to help families find your program.">
+  <meta property="og:image" content="https://familychildcaresf.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:site_name" content="Family Child Care SF">
+  <meta property="og:locale" content="en_US">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      line-height: 1.7;
+      color: #1e293b;
+      background: #ffffff;
+    }
+    a { color: #2563eb; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1152px; margin: 0 auto; padding: 0 20px; }
+
+    /* Header */
+    header {
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 16px 0;
+    }
+    header .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .site-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1e40af;
+    }
+    .header-links { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+    .header-links a.active-page { color: #1e40af; font-weight: 600; }
+    .lang-switcher { display: flex; gap: 8px; font-size: 13px; }
+    .lang-switcher span.active {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+      border: 1px solid #2563eb;
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: 13px;
+    }
+    .lang-switcher a {
+      background: none;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: 13px;
+      color: #475569;
+      text-decoration: none;
+    }
+    .lang-switcher a:hover { background: #f1f5f9; text-decoration: none; }
+
+    /* Hero */
+    .hero {
+      background: #fff;
+      color: #111827;
+      padding: 32px 0 24px;
+      text-align: center;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .hero h1 { font-size: 32px; font-weight: 800; margin-bottom: 12px; line-height: 1.2; color: #111827; }
+    .hero .subtitle { font-size: 18px; opacity: 1; color: #6b7280; max-width: 700px; margin: 0 auto; }
+
+    .breadcrumb {
+      font-size: 14px;
+      color: #64748b;
+      padding: 12px 0 0;
+    }
+    .breadcrumb a { color: #64748b; }
+    .breadcrumb a:hover { color: #2563eb; }
+
+    /* Content */
+    main { padding: 40px 0 60px; }
+    .content-section { margin-bottom: 40px; }
+    h2 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 16px;
+      padding-top: 8px;
+    }
+    h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 8px;
+      margin-top: 24px;
+    }
+    p { margin-bottom: 12px; }
+
+    /* Income table */
+    .income-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px;
+      font-size: 15px;
+    }
+    .income-table th, .income-table td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .income-table th {
+      background: #f1f5f9;
+      font-weight: 600;
+      color: #334155;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .income-table tr:hover { background: #f8fafc; }
+    .free-badge {
+      background: #dcfce7;
+      color: #166534;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .discount-badge {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    /* Agency cards */
+    .agency-cards { display: grid; gap: 16px; margin: 16px 0; }
+    .agency-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 20px;
+    }
+    .agency-card h3 { margin-top: 0; color: #1e40af; }
+    .agency-card .contact-detail {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+    .agency-card .contact-label { font-weight: 600; min-width: 60px; }
+
+    /* Program cards */
+    .program-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .program-card h3 { margin-top: 0; }
+
+    /* Doc vault + example family card grids */
+    .card-grid { display: grid; gap: 16px; margin: 16px 0; grid-template-columns: 1fr; }
+    @media (min-width: 720px) { .card-grid { grid-template-columns: repeat(3, 1fr); } }
+    .vault-card {
+      display: block;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 18px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .vault-card:hover {
+      border-color: #2563eb;
+      background: #eff6ff;
+      box-shadow: 0 2px 12px rgba(37,99,235,0.08);
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+    .vault-card h3 { margin-top: 0; font-size: 16px; color: #1e40af; }
+    .vault-card:hover h3 { color: #1d4ed8; }
+    .vault-card p { font-size: 14px; color: #475569; margin-bottom: 0; }
+    .example-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #2563eb;
+      border-radius: 8px;
+      padding: 18px;
+    }
+    .example-card h3 { margin-top: 0; font-size: 16px; color: #1e40af; }
+    .example-card p { font-size: 15px; margin-bottom: 0; }
+
+    /* CTA */
+    .cta-section {
+      text-align: center;
+      padding: 40px 20px;
+      background: #eff6ff;
+      border-radius: 12px;
+      margin: 40px 0;
+    }
+    .cta-button {
+      display: inline-block;
+      background: #2563eb;
+      color: #fff;
+      padding: 14px 32px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 16px;
+      margin-top: 16px;
+    }
+    .cta-button:hover { background: #1d4ed8; text-decoration: none; }
+
+    /* Footer */
+    footer {
+      background: #fff;
+      color: #6b7280;
+      border-top: 1px solid #e5e7eb;
+      padding: 24px 0;
+      text-align: center;
+      font-size: 14px;
+    }
+    footer a { color: #2563eb; }
+
+    /* FAQ */
+    .faq-item { margin-bottom: 24px; }
+    .faq-item h3 { font-size: 17px; font-weight: 600; color: #1e40af; margin-bottom: 8px; margin-top: 0; }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .hero h1 { font-size: 24px; }
+      .hero .subtitle { font-size: 16px; }
+      h2 { font-size: 20px; }
+      .income-table { font-size: 13px; }
+      .income-table th, .income-table td { padding: 8px 10px; }
+    }
+  </style>
+  <style>
+    .tool-box { border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; background: #f8fafc; margin: 16px 0; }
+    .tool-box h3 { margin-top: 0; }
+    .tool-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin: 12px 0; }
+    .tool-row label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; color: #334155; }
+    .tool-row input, .tool-row select { font-size: 16px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; }
+    .tool-row input { width: 11em; letter-spacing: 0.04em; }
+    .tool-btn { font-size: 15px; font-weight: 600; padding: 9px 16px; border-radius: 6px; border: 0; background: #1e40af; color: #fff; cursor: pointer; }
+    .tool-btn.secondary { background: #fff; color: #1e40af; border: 1px solid #1e40af; }
+    .tool-error { color: #b91c1c; font-size: 14px; min-height: 1.2em; margin: 4px 0; }
+    .tool-steps { padding-left: 1.4em; }
+    .tool-steps li { margin: 6px 0; }
+    #widget-code { width: 100%; box-sizing: border-box; font-family: ui-monospace, Consolas, monospace; font-size: 13px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; resize: vertical; }
+    .tool-label { font-size: 13px; font-weight: 600; color: #64748b; margin: 16px 0 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .tool-note { font-size: 14px; color: #64748b; }
+    .intake-actions { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  </style>
+  <link rel="stylesheet" href="/assets/audience-top-bar.css">
+</head>
+<body>
+  <div id="audience-top-bar"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="container">
+      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+        <div class="header-links">
+          <a href="/child-care-san-francisco/">Guide</a>
+          <a href="/family-child-care-vs-centers/">Compare</a>
+          <a href="/infant-care-san-francisco/">Infant Care</a>
+          <a href="/financial-assistance/">Financial Help</a>
+          <a href="/choose/">Trust Wheel</a>
+          <a href="/neighborhoods/">Neighborhoods</a>
+        </div>
+        <div class="lang-switcher" id="lang-switcher"><a href="/">EN</a><a href="/es/">ES</a><a href="/zh/">中文</a></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="container">
+      <h1>For Family Child Care Providers</h1>
+      <p class="subtitle">Tools from the Family Child Care Association of San Francisco to help families find your program.</p>
+    </div>
+  </div>
+
+  <main>
+    <div class="container">
+
+      <div class="content-section" style="margin-top:24px;" id="list">
+        <h2>List or update your openings</h2>
+        <p>Families search familychildcaresf.com for licensed family child care programs with openings. Keep your listing up to date so families see the right information.</p>
+        <div class="tool-box">
+          <h3>Most providers use our simple intake form</h3>
+          <p>No account or password needed. Only sign in here if you already have an account or manage multiple locations.</p>
+          <div class="intake-actions">
+            <a class="tool-btn" style="text-decoration:none;" href="https://form.jotform.com/261081404098151?language=en" target="_blank" rel="noopener">Open the intake form</a>
+            <span class="tool-note">Already have an account? <a href="/list-your-vacancy">Sign In</a></span>
+          </div>
+        </div>
+        <p class="tool-note">Update your listing whenever your openings change, including when you are full.</p>
+      </div>
+
+      <div class="content-section" id="website">
+        <h2>Show your openings on your own website</h2>
+        <p>Add a small box to your website that shows your current openings from familychildcaresf.com. When you update your listing here, the box on your website updates too.</p>
+        <ol class="tool-steps">
+          <li>Enter your 9-digit license number.</li>
+          <li>Pick a language for the box.</li>
+          <li>Copy the code and paste it into your website. Most website builders have an &quot;Embed&quot; or &quot;HTML&quot; block for this.</li>
+        </ol>
+        <div class="tool-box">
+          <form class="tool-row" id="widget-form" novalidate>
+            <label>License
+              <input id="widget-license" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="384xxxxxx">
+            </label>
+            <label>Language
+              <select id="widget-lang">
+                <option value="en" selected>English</option>
+                <option value="es">Español</option>
+                <option value="zh">中文</option>
+              </select>
+            </label>
+            <button class="tool-btn" type="submit">Show preview</button>
+          </form>
+          <div class="tool-error" id="widget-error" role="alert"></div>
+          <div id="widget-result" hidden>
+            <div class="tool-label">Preview</div>
+            <div id="widget-preview"></div>
+            <div class="tool-label">Code for your website</div>
+            <textarea id="widget-code" rows="3" readonly></textarea>
+            <p><button class="tool-btn secondary" type="button" id="widget-copy">Copy code</button></p>
+          </div>
+        </div>
+        <p class="tool-note">The box shows spot counts only while your listing is current. If your listing is out of date, it says &quot;Contact for current availability&quot;.</p>
+      </div>
+
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>A service of the <a href="https://fccasf.com" target="_blank" rel="noopener">Family Child Care Association of San Francisco</a></p>
+    </div>
+  </footer>
+
+  <script src="/assets/lang-switcher.js" defer></script>
+  <script>
+  (function () {
+    var S = {"bad":"Please enter a 9-digit license number.","copy":"Copy code","copied":"Copied!","lang":"en"};
+    var form = document.getElementById('widget-form');
+    var lic = document.getElementById('widget-license');
+    var langSel = document.getElementById('widget-lang');
+    var err = document.getElementById('widget-error');
+    var result = document.getElementById('widget-result');
+    var preview = document.getElementById('widget-preview');
+    var code = document.getElementById('widget-code');
+    var copyBtn = document.getElementById('widget-copy');
+
+    function snippet(license, lang) {
+      var attrs = 'data-provider="' + license + '"' + (lang === 'en' ? '' : ' data-lang="' + lang + '"');
+      return '<div id="fcc-vacancy-widget" ' + attrs + '></div>\n' +
+        '<script src="https://familychildcaresf.com/widget.js"></' + 'script>';
+    }
+
+    function show() {
+      var license = lic.value.replace(/\D/g, '');
+      if (license.length !== 9) { err.textContent = S.bad; result.hidden = true; return; }
+      err.textContent = '';
+      var lang = langSel.value;
+      // Fresh container + fresh script tag each time: widget.js renders once per load.
+      preview.innerHTML = '';
+      var box = document.createElement('div');
+      box.id = 'fcc-vacancy-widget';
+      box.setAttribute('data-provider', license);
+      if (lang !== 'en') box.setAttribute('data-lang', lang);
+      preview.appendChild(box);
+      var s = document.createElement('script');
+      s.src = '/widget.js?t=' + Date.now();
+      preview.appendChild(s);
+      code.value = snippet(license, lang);
+      copyBtn.textContent = S.copy;
+      result.hidden = false;
+    }
+
+    form.addEventListener('submit', function (e) { e.preventDefault(); show(); });
+    langSel.addEventListener('change', function () { if (!result.hidden) show(); });
+    copyBtn.addEventListener('click', function () {
+      code.select();
+      var done = function () { copyBtn.textContent = S.copied; };
+      if (navigator.clipboard) navigator.clipboard.writeText(code.value).then(done, function () { document.execCommand('copy'); done(); });
+      else { document.execCommand('copy'); done(); }
+    });
+  })();
+  </script>
+</body>
+</html>

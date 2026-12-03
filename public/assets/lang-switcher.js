@@ -29,7 +29,10 @@
   if (current === 'zh-TW') langParam = '?lang=zh';
   else if (current === 'es') langParam = '?lang=es';
   var homeUrl = '/' + langParam;
-  var providerUrl = '/list-your-vacancy' + langParam;
+  // Provider tab → the static provider page in the same language (2026-12-03, docs/provider-page-plan.md).
+  var langPrefix = current === 'zh-TW' ? '/zh' : current === 'es' ? '/es' : '';
+  var providerUrl = langPrefix + '/providers/';
+  var onProviderPage = /^\/providers(\/|$)/.test(subPath);
 
   // --- Legacy language-pill-only mount (backwards compatible) ---
   var legacy = document.getElementById('lang-switcher');
@@ -80,9 +83,9 @@
       '<span class="aud-fair-short" aria-hidden="true">🎈</span>' +
     '</a>';
 
-  // Static pages are all parent-facing content, so Find Child Care is active.
+  // Static pages are parent-facing content (Find Child Care active), except the provider page.
   bar.innerHTML =
-    '<a class="aud-tab aud-tab-parent active" href="' + homeUrl + '">' + labels.parent + '</a>' +
-    '<a class="aud-tab aud-tab-provider" href="' + providerUrl + '">' + labels.provider + '</a>' +
+    '<a class="aud-tab aud-tab-parent' + (onProviderPage ? '' : ' active') + '" href="' + homeUrl + '">' + labels.parent + '</a>' +
+    '<a class="aud-tab aud-tab-provider' + (onProviderPage ? ' active' : '') + '" href="' + providerUrl + '">' + labels.provider + '</a>' +
     '<div class="aud-right">' + fairHtml + '<div class="aud-lang">' + pillHtml + '</div></div>';
 })();

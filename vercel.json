@@ -101,6 +101,11 @@
       "permanent": false
     },
     {
+      "source": "/go/providers",
+      "destination": "/providers/",
+      "permanent": false
+    },
+    {
       "source": "/:license(\\d{9})",
       "destination": "/#public?license=:license",
       "permanent": false

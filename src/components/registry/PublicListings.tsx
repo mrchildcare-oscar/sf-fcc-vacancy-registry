@@ -312,6 +312,25 @@ export function PublicListings({ listings, loading, isProvider = false }: Public
     }
   }, []);
 
+  // A direct listing link opened while the registry is already on screen (same
+  // tab: pasted into the address bar, or tapped in an in-app browser that reuses
+  // the page) only changes the hash, so the mount effect above never sees it.
+  // Re-run the direct-link flow whenever a hashchange brings a new license.
+  useEffect(() => {
+    const onHashChange = () => {
+      const queryString = window.location.hash.split('?').slice(1).join('?');
+      const license = (new URLSearchParams(queryString).get('license') || '').replace(/\D/g, '');
+      if (license.length < 6) return;
+      linkedHandled.current = false;
+      setLinkedNotFound(false);
+      setExpandedListing(null);
+      setLinkedLicense(license);
+      setFilters({ search: license });
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
   // Mirror active filters back into the URL hash so the address bar itself is a
   // shareable link and "Copy link" just copies location.href. replaceState =
   // no history spam and no hashchange event, so RegistryApp's hash router is

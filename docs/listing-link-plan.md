@@ -1,7 +1,15 @@
 # Plan: one link per listing (for provider-referred families)
 
 Status: DIRECT LINK LIVE 2026-12-03 (prod `dpl_5wMqUD93W52rj7cZAZdEdVxeVRmb`, commit
-`756ccc9`; see CHANGELOG). Static homepage HTML and orientation copy not started.
+`756ccc9`; see CHANGELOG). Static homepage HTML BUILT 2026-12-03 (preview, not prod):
+Vite build step `homepage-listings-snapshot` (vite.config.ts) + `scripts/lib/homepage-snapshot.mjs`
+fills the `<!-- LISTINGS-SNAPSHOT -->` marker in index.html with name · neighborhood · license #
+(no phones), stamped "As of <date>", on every build; on fetch failure it leaves index.html as is.
+Counts mirror the app: first build = 37 with openings (17 open now + 20 older), 2 opening soon;
+live site headline read the same day = 37 / Older Listings (20).
+Why `/openings/` said 20 vs the app's 38: it was generated 2026-11-26 and counts only non-expired
+listings; the app headline also counts listings expired <30 days ago (its "Older Listings").
+Orientation copy not started.
 Drafted 2026-12-02.
 
 Built: `PublicListings.tsx` (license param → narrowed list, card expanded, sections opened,

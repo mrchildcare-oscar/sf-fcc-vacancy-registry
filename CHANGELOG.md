@@ -53,6 +53,14 @@ or Chinese wording is always listed under "Needs review" until Oscar signs it of
 - Hidden `?redesign=1` mockup screen (`src/redesign/screens/EligibilityScreen.tsx`) still says "ELFA covers your
   full tuition" with a made-up "$0/mo" and "About $400/mo". Not linked from the site.
 
+## 2026-12-03: widget example number 000000000
+Prod deployment `dpl_6L1kMczqWzWFdUFJkiy9ELGzWQML` (commit `4faa0d5`, deployed 11:27). Roll back to:
+`dpl_CYhRurcWpsiaRrSL8MRMxCfYaHtZ`.
+
+Added: `public/widget.js` with `data-provider="000000000"` shows sample openings (3 open: Infant 1, Toddler 2)
+with an "Example" tag, no network call and no listing link. For the provider video and demos; real numbers unchanged.
+Needs review: ZH 範例, ES "Ejemplo" (new). Embedders incl. daycaresf.com unaffected (only that number).
+
 ## 2026-12-03: provider page /providers (EN/ES/ZH)
 Prod deployment `dpl_CYhRurcWpsiaRrSL8MRMxCfYaHtZ` (commit `2d74dad`, deployed 11:04). Roll back to:
 `dpl_AehNiWSppgHh9mbCffEnSZKoK4DF`.

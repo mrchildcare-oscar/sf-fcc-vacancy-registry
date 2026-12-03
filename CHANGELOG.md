@@ -53,6 +53,15 @@ or Chinese wording is always listed under "Needs review" until Oscar signs it of
 - Hidden `?redesign=1` mockup screen (`src/redesign/screens/EligibilityScreen.tsx`) still says "ELFA covers your
   full tuition" with a made-up "$0/mo" and "About $400/mo". Not linked from the site.
 
+## 2026-12-03: short listing links (familychildcaresf.com/<license #>)
+Prod deployment `dpl_Go4817yDtDdoGeiqR7LwmjbV1yEL` (commit `a3638dc`, clean `git archive` export). Roll back
+to: `dpl_HzkKX4cd1eFbMRNrBav9upvzWozz`.
+
+Added: `vercel.json` redirect `/:license(\d{9})` → `/#public?license=:license` (307), at Oscar's request so
+providers can type the link. Verified live: 384004096 / 384002797 / 384004036 redirect and open the card
+(preview, 1280 + 390); unknown license shows the not-found note; `/12345` still 404; `/openings/` 200.
+Provider message draft switched to short links: `docs/provider-link-message.md` (not sent; ZH/ES need review).
+
 ## 2026-12-03: homepage HTML lists the current programs (build-time snapshot)
 Prod deployment `dpl_HzkKX4cd1eFbMRNrBav9upvzWozz` (commit `9ad1fd2`, clean `git archive` export). Roll back
 to: `dpl_8X9s2a6EAMJFHLu5iKxPPbXAcQ2H`.

@@ -1,6 +1,6 @@
 # Plan: provider page (familychildcaresf.com/providers) + website widget
 
-Status: widget fix LIVE 2026-12-03 (dpl_AehNiWSppgHh9mbCffEnSZKoK4DF). Provider page and self-built-site option: planned, not built.
+Status: widget fix LIVE 2026-12-03 (dpl_AehNiWSppgHh9mbCffEnSZKoK4DF). Provider page LIVE 2026-12-03 (dpl_CYhRurcWpsiaRrSL8MRMxCfYaHtZ, commit 2d74dad). Self-built-site data option: planned, not built (Oscar to decide).
 Agreed with Oscar 2026-12-03: one static provider page that explains this feature and hosts future ones;
 widget fix first. Oscar: license-number links don't make sense for families/providers to share by hand; the
 widget "could still have value for some", and "plan for self building website need too".

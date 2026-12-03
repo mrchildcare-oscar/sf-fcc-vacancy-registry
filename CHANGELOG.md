@@ -53,6 +53,14 @@ or Chinese wording is always listed under "Needs review" until Oscar signs it of
 - Hidden `?redesign=1` mockup screen (`src/redesign/screens/EligibilityScreen.tsx`) still says "ELFA covers your
   full tuition" with a made-up "$0/mo" and "About $400/mo". Not linked from the site.
 
+## 2026-12-03: direct links work in an already-open tab
+Prod deployment `dpl_5uhL5RrXALZPGBtaoaudTfK2NSQP` (commit `a222f49`, clean `git archive` export, deployed
+01:09). Roll back to: `dpl_5wMqUD93W52rj7cZAZdEdVxeVRmb`.
+
+Fixed: `#public?license=` was ignored when the registry was already open in the tab (hash-only change never
+remounts `PublicListings`); found by Oscar testing 384004096 and 384002797. Now listens for `hashchange`.
+Verified live: 3 licenses × fresh / hash change / link-after-link × desktop + phone, 18/18.
+
 ## 2026-12-03: direct listing links + Children's Council web address fix
 Prod deployment `dpl_5wMqUD93W52rj7cZAZdEdVxeVRmb` (commit `756ccc9`, clean `git archive` export, deployed
 00:54). Roll back to: `dpl_Cp15MBviYaDFBVFWveXmhVXkGjWQ`.

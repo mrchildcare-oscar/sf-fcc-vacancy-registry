@@ -1,8 +1,9 @@
 /*
  * familychildcaresf.com vacancy widget — embed on a provider's own website.
  *
- *   <div id="fcc-vacancy-widget" data-provider="LICENSE#" data-lang="en|es|zh"></div>
- *   <script src="https://familychildcaresf.com/widget.js"></script>
+ *   1. a div with id "fcc-vacancy-widget" and the data- attributes below
+ *   2. a script tag loading https://familychildcaresf.com/widget.js
+ *   (No literal HTML tags in this comment: a closing script tag here would break the file if inlined.)
  *
  *   data-provider  one program, by CCLD license number
  *   data-org       several programs (organization slug), instead of data-provider
@@ -206,6 +207,12 @@
     var spots = st.showSpots ? spotParts(l) : [];
     var badges = spots.map(function(s) { return '<span class="fcc-widget-spot-badge ' + s.cls + '">' + esc(s.label) + '</span>'; }).join('');
     var link = l ? listingUrl(l.license_number) : '';
+    var updated = l ? updatedText(l.last_updated) : '';
+    var footer = (updated || link)
+      ? '<div class="fcc-widget-footer"><span>' + esc(updated) + '</span>' +
+          (link ? '<a href="' + link + '" target="_blank" rel="noopener">' + esc(S.seeListing) + ' &rarr;</a>' : '') +
+        '</div>'
+      : '';
     container.innerHTML =
       '<div class="fcc-widget">' +
         '<div class="fcc-widget-header"><h3 class="fcc-widget-title">' + esc(S.titleOne) + '</h3></div>' +
@@ -213,9 +220,7 @@
           '<div class="fcc-widget-single-status ' + st.status + '">' + esc(st.text) + '</div>' +
           (badges ? '<div class="fcc-widget-spots">' + badges + '</div>' : '') +
         '</div>' +
-        '<div class="fcc-widget-footer"><span>' + esc(l ? updatedText(l.last_updated) : '') + '</span>' +
-          (link ? '<a href="' + link + '" target="_blank" rel="noopener">' + esc(S.seeListing) + ' &rarr;</a>' : '') +
-        '</div>' +
+        footer +
       '</div>';
   }
 

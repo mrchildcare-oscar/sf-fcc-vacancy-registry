@@ -5,7 +5,7 @@
  *   2. a script tag loading https://familychildcaresf.com/widget.js
  *   (No literal HTML tags in this comment: a closing script tag here would break the file if inlined.)
  *
- *   data-provider  one program, by CCLD license number
+ *   data-provider  one program, by CCLD license number; 000000000 = labeled example with sample openings
  *   data-org       several programs (organization slug), instead of data-provider
  *   data-link-base org mode: link rows to <link-base>/<neighborhood>.html (daycaresf.com uses this)
  *   data-lang      en (default), es, zh / zh-TW
@@ -38,6 +38,10 @@
   var providerLicense = (container.dataset.provider || '').replace(/\D/g, '');
   var linkBase = container.dataset.linkBase || container.getAttribute('data-link-base') || '';
   var isProviderMode = !!providerLicense;
+  // Example number for demos and the provider video (2026-12-03): sample data, no network call, labeled "Example".
+  // Real CA license numbers never start with 0 (SF ones start with 38), so it can't match a program.
+  var DEMO_LICENSE = '000000000';
+  var isDemo = providerLicense === DEMO_LICENSE;
 
   // Strings. Reviewed site strings (src/i18n/*.json) where they exist; NEW = not yet reviewed (2026-12-03).
   var LANG = (container.dataset.lang || 'en').toLowerCase();
@@ -50,7 +54,7 @@
       openingMonth: 'Opening {month}', waitlist: 'Waitlist Open',
       contact: 'Contact for current availability', // NEW
       updated: 'Updated', seeListing: 'See full listing', // NEW
-      error: 'Unable to load availability', noData: 'No data found',
+      error: 'Unable to load availability', noData: 'No data found', example: 'Example', // example NEW
       infant: 'Infant', toddler: 'Toddler', preschool: 'Preschool', schoolAge: 'School Age'
     },
     es: {
@@ -61,7 +65,7 @@
       openingMonth: 'Vacante en {month}', waitlist: 'Lista de espera disponible',
       contact: 'Comuníquese para confirmar la disponibilidad', // NEW
       updated: 'Última actualización', seeListing: 'Ver información completa', // seeListing NEW
-      error: 'No se pudo cargar la disponibilidad', noData: 'No se encontraron datos', // NEW
+      error: 'No se pudo cargar la disponibilidad', noData: 'No se encontraron datos', example: 'Ejemplo', // NEW
       infant: 'Bebé', toddler: 'Niño pequeño', preschool: 'Preescolar', schoolAge: 'Edad escolar'
     },
     zh: {
@@ -72,7 +76,7 @@
       openingMonth: '{month}開放', waitlist: '候補名單開放',
       contact: '請直接聯絡查詢最新空位', // NEW
       updated: '最後更新', seeListing: '查看完整資料', // seeListing NEW
-      error: '暫時無法載入空位資料', noData: '找不到資料', // NEW
+      error: '暫時無法載入空位資料', noData: '找不到資料', example: '範例', // NEW
       infant: '嬰兒', toddler: '幼兒', preschool: '學前兒童', schoolAge: '學齡兒童'
     }
   };
@@ -99,6 +103,7 @@
     .fcc-widget-loading { padding: 24px; text-align: center; color: #6b7280; }
     .fcc-widget-error { padding: 16px; text-align: center; color: #dc2626; font-size: 14px; }
     .fcc-widget-single { padding: 16px; }
+    .fcc-widget-example { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 9999px; background: #fef3c7; color: #92400e; font-size: 11px; font-weight: 600; vertical-align: middle; }
     .fcc-widget-single-status { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
     .fcc-widget-spots { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .fcc-widget-spot-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 9999px; font-size: 12px; font-weight: 500; }
@@ -131,6 +136,15 @@
   // Provider mode: [row] or [] (not currently listed). Org mode: one entry per org home,
   // { home, row } — home from get_org_vacancies (names only), row from public_listings or null.
   function fetchVacancyData() {
+    if (isDemo) {
+      var now = new Date();
+      return Promise.resolve([{
+        license_number: null, // no "See full listing" link
+        infant_spots: 1, toddler_spots: 2, preschool_spots: 0, school_age_spots: 0, total_spots_available: 3,
+        waitlist_available: false, available_date: null,
+        last_updated: now.toISOString(), expires_at: new Date(now.getTime() + 864e5).toISOString()
+      }]);
+    }
     if (isProviderMode) {
       return listingsWhere('license_number=eq.' + encodeURIComponent(providerLicense));
     }
@@ -215,7 +229,8 @@
       : '';
     container.innerHTML =
       '<div class="fcc-widget">' +
-        '<div class="fcc-widget-header"><h3 class="fcc-widget-title">' + esc(S.titleOne) + '</h3></div>' +
+        '<div class="fcc-widget-header"><h3 class="fcc-widget-title">' + esc(S.titleOne) +
+          (isDemo ? ' <span class="fcc-widget-example">' + esc(S.example) + '</span>' : '') + '</h3></div>' +
         '<div class="fcc-widget-single">' +
           '<div class="fcc-widget-single-status ' + st.status + '">' + esc(st.text) + '</div>' +
           (badges ? '<div class="fcc-widget-spots">' + badges + '</div>' : '') +

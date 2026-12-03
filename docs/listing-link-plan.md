@@ -1,7 +1,7 @@
 # Plan: one link per listing (for provider-referred families)
 
-Status: DIRECT LINK LIVE 2026-12-03 (prod `dpl_5wMqUD93W52rj7cZAZdEdVxeVRmb`, commit
-`756ccc9`; see CHANGELOG). Static homepage HTML BUILT 2026-12-03 (preview, not prod):
+Status: DIRECT LINK LIVE 2026-12-03; STATIC HOMEPAGE HTML LIVE 2026-12-03 (dpl_HzkKX4cd1eFbMRNrBav9upvzWozz) (prod `dpl_5wMqUD93W52rj7cZAZdEdVxeVRmb`, commit
+`756ccc9`; see CHANGELOG). Static homepage HTML (commit 9ad1fd2):
 Vite build step `homepage-listings-snapshot` (vite.config.ts) + `scripts/lib/homepage-snapshot.mjs`
 fills the `<!-- LISTINGS-SNAPSHOT -->` marker in index.html with name · neighborhood · license #
 (no phones), stamped "As of <date>", on every build; on fetch failure it leaves index.html as is.

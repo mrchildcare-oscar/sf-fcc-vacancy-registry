@@ -53,6 +53,19 @@ or Chinese wording is always listed under "Needs review" until Oscar signs it of
 - Hidden `?redesign=1` mockup screen (`src/redesign/screens/EligibilityScreen.tsx`) still says "ELFA covers your
   full tuition" with a made-up "$0/mo" and "About $400/mo". Not linked from the site.
 
+## 2026-12-03: homepage HTML lists the current programs (build-time snapshot)
+Prod deployment `dpl_HzkKX4cd1eFbMRNrBav9upvzWozz` (commit `9ad1fd2`, clean `git archive` export). Roll back
+to: `dpl_8X9s2a6EAMJFHLu5iKxPPbXAcQ2H`.
+
+Added: Vite build step `homepage-listings-snapshot` + `scripts/lib/homepage-snapshot.mjs` fill the
+`<!-- LISTINGS-SNAPSHOT -->` marker in `index.html`'s #root fallback with name · neighborhood · license #
+(no phones, per Oscar 2026-12-02), stamped "As of <date>". Refreshes on every build/deploy only. A failed
+fetch leaves the ELFA-only fallback (tested with a bad key). Counts mirror PublicListings.tsx. Verified live:
+37 with openings (17 open now + 20 older), 2 opening soon, 39 links; app headline also 37.
+Open decision: the app headline counts listings expired <30 days ago ("Older Listings", 20 of 37).
+Needs review (EN only, new): "This list is a snapshot from when the site was last published" and
+"Openings expected in the next 6 months."
+
 ## 2026-12-03: eligibility-tool source line translated (ES/ZH)
 Prod deployment `dpl_8X9s2a6EAMJFHLu5iKxPPbXAcQ2H` (commit `47ceba6`, clean `git archive` export, deployed
 01:18). Roll back to: `dpl_5uhL5RrXALZPGBtaoaudTfK2NSQP`.

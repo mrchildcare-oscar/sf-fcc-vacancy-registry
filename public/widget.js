@@ -1,132 +1,106 @@
+/*
+ * familychildcaresf.com vacancy widget — embed on a provider's own website.
+ *
+ *   <div id="fcc-vacancy-widget" data-provider="LICENSE#" data-lang="en|es|zh"></div>
+ *   <script src="https://familychildcaresf.com/widget.js"></script>
+ *
+ *   data-provider  one program, by CCLD license number
+ *   data-org       several programs (organization slug), instead of data-provider
+ *   data-link-base org mode: link rows to <link-base>/<neighborhood>.html (daycaresf.com uses this)
+ *   data-lang      en (default), es, zh / zh-TW
+ *
+ * Openings follow the same rules as the listings on familychildcaresf.com (2026-12-03):
+ *   - data comes from the public_listings view (expired >30 days already dropped there);
+ *   - a listing past its expires_at shows NO spot counts, only "Contact for current availability"
+ *     (before this, the widget showed spots from listings that had expired months ago);
+ *   - "Opening <month>" when the available date is in a later month, up to 6 months out
+ *     (src/lib/upcoming.ts isUpcoming), before counting spots.
+ * Read-only, anon key, same access as any site visitor. Never shows phone, email or address.
+ */
 (function() {
   'use strict';
 
-  // Supabase configuration
-  const SUPABASE_URL = 'https://egaecoxcpwqldktxlmvi.supabase.co';
-  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVnYWVjb3hjcHdxbGRrdHhsbXZpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njg2MjAyMzcsImV4cCI6MjA4NDE5NjIzN30.lHET39bJc6pkdyBIipTjJbJfofroRhC18dYXrBGG4aE';
+  var SUPABASE_URL = 'https://egaecoxcpwqldktxlmvi.supabase.co';
+  var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVnYWVjb3hjcHdxbGRrdHhsbXZpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njg2MjAyMzcsImV4cCI6MjA4NDE5NjIzN30.lHET39bJc6pkdyBIipTjJbJfofroRhC18dYXrBGG4aE';
+  var SITE = 'https://familychildcaresf.com';
+  var COLS = 'business_name,license_number,neighborhood,zip_code,infant_spots,toddler_spots,preschool_spots,' +
+    'school_age_spots,total_spots_available,accepting_infants,accepting_toddlers,accepting_preschool,' +
+    'accepting_school_age,waitlist_available,available_date,last_updated,expires_at';
 
-  // Find widget container
-  const container = document.getElementById('fcc-vacancy-widget');
+  var container = document.getElementById('fcc-vacancy-widget');
   if (!container) {
     console.error('FCC Widget: Container #fcc-vacancy-widget not found');
     return;
   }
 
-  // Get configuration from data attributes
-  const orgSlug = container.dataset.org;
-  const providerLicense = container.dataset.provider;
-  const linkBase = container.dataset.linkBase || container.getAttribute('data-link-base') || '';
+  var orgSlug = container.dataset.org;
+  var providerLicense = (container.dataset.provider || '').replace(/\D/g, '');
+  var linkBase = container.dataset.linkBase || container.getAttribute('data-link-base') || '';
+  var isProviderMode = !!providerLicense;
 
-  // Determine mode
-  const isProviderMode = !!providerLicense;
+  // Strings. Reviewed site strings (src/i18n/*.json) where they exist; NEW = not yet reviewed (2026-12-03).
+  var LANG = (container.dataset.lang || 'en').toLowerCase();
+  LANG = LANG.indexOf('zh') === 0 ? 'zh' : LANG.indexOf('es') === 0 ? 'es' : 'en';
+  var STR = {
+    en: {
+      locale: 'en-US',
+      titleOne: 'Current Availability', titleMany: 'Program Availability', loading: 'Loading availability...',
+      spotsOpen: function(n) { return n + ' spot' + (n > 1 ? 's' : '') + ' open'; },
+      openingMonth: 'Opening {month}', waitlist: 'Waitlist Open',
+      contact: 'Contact for current availability', // NEW
+      updated: 'Updated', seeListing: 'See full listing', // NEW
+      error: 'Unable to load availability', noData: 'No data found',
+      infant: 'Infant', toddler: 'Toddler', preschool: 'Preschool', schoolAge: 'School Age'
+    },
+    es: {
+      locale: 'es-US',
+      titleOne: 'Disponibilidad actual', titleMany: 'Disponibilidad de los programas', // NEW
+      loading: 'Cargando...', // NEW
+      spotsOpen: function(n) { return n + ' espacios disponibles'; },
+      openingMonth: 'Vacante en {month}', waitlist: 'Lista de espera disponible',
+      contact: 'Comuníquese para confirmar la disponibilidad', // NEW
+      updated: 'Última actualización', seeListing: 'Ver información completa', // seeListing NEW
+      error: 'No se pudo cargar la disponibilidad', noData: 'No se encontraron datos', // NEW
+      infant: 'Bebé', toddler: 'Niño pequeño', preschool: 'Preescolar', schoolAge: 'Edad escolar'
+    },
+    zh: {
+      locale: 'zh-TW',
+      titleOne: '目前空位', titleMany: '各托兒計畫空位', // NEW
+      loading: '載入中…', // NEW
+      spotsOpen: function(n) { return n + ' 個空缺'; },
+      openingMonth: '{month}開放', waitlist: '候補名單開放',
+      contact: '請直接聯絡查詢最新空位', // NEW
+      updated: '最後更新', seeListing: '查看完整資料', // seeListing NEW
+      error: '暫時無法載入空位資料', noData: '找不到資料', // NEW
+      infant: '嬰兒', toddler: '幼兒', preschool: '學前兒童', schoolAge: '學齡兒童'
+    }
+  };
+  var S = STR[LANG];
 
-  // Inject styles
-  const style = document.createElement('style');
+  var style = document.createElement('style');
   style.textContent = `
-    .fcc-widget {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      max-width: 500px;
-      background: #fff;
-      border-radius: 8px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-      overflow: hidden;
-    }
-    .fcc-widget-header {
-      padding: 12px 16px;
-      border-bottom: 1px solid #e5e7eb;
-      background: #f9fafb;
-    }
-    .fcc-widget-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: #1f2937;
-      margin: 0;
-    }
-    .fcc-widget-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 16px;
-      border-bottom: 1px solid #f3f4f6;
-      text-decoration: none;
-      color: inherit;
-      transition: background 0.15s;
-    }
-    .fcc-widget-row:hover {
-      background: #f9fafb;
-    }
-    .fcc-widget-row:last-of-type {
-      border-bottom: none;
-    }
-    .fcc-widget-name {
-      font-size: 14px;
-      font-weight: 500;
-      color: #1f2937;
-    }
-    .fcc-widget-location {
-      font-size: 12px;
-      color: #6b7280;
-      margin-top: 2px;
-    }
-    .fcc-widget-status {
-      font-size: 13px;
-      font-weight: 500;
-      text-align: right;
-    }
-    .fcc-widget-status.open { color: #059669; }
-    .fcc-widget-status.upcoming { color: #d97706; }
-    .fcc-widget-status.waitlist { color: #2563eb; }
-    .fcc-widget-status.full { color: #9ca3af; }
-    .fcc-widget-detail {
-      font-size: 11px;
-      color: #9ca3af;
-      margin-top: 2px;
-    }
-    .fcc-widget-footer {
-      padding: 8px 16px;
-      background: #f9fafb;
-      border-top: 1px solid #e5e7eb;
-      font-size: 11px;
-      color: #9ca3af;
-    }
-    .fcc-widget-loading {
-      padding: 24px;
-      text-align: center;
-      color: #6b7280;
-    }
-    .fcc-widget-error {
-      padding: 16px;
-      text-align: center;
-      color: #dc2626;
-      font-size: 14px;
-    }
-    .fcc-widget-single {
-      padding: 16px;
-    }
-    .fcc-widget-single-status {
-      font-size: 18px;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-    .fcc-widget-single-status.open { color: #059669; }
-    .fcc-widget-single-status.upcoming { color: #d97706; }
-    .fcc-widget-single-status.waitlist { color: #2563eb; }
-    .fcc-widget-single-status.full { color: #9ca3af; }
-    .fcc-widget-spots {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .fcc-widget-spot-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 10px;
-      border-radius: 9999px;
-      font-size: 12px;
-      font-weight: 500;
-    }
+    .fcc-widget { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 500px; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden; }
+    .fcc-widget-header { padding: 12px 16px; border-bottom: 1px solid #e5e7eb; background: #f9fafb; }
+    .fcc-widget-title { font-size: 14px; font-weight: 600; color: #1f2937; margin: 0; }
+    .fcc-widget-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #f3f4f6; text-decoration: none; color: inherit; transition: background 0.15s; }
+    a.fcc-widget-row:hover { background: #f9fafb; }
+    .fcc-widget-row:last-of-type { border-bottom: none; }
+    .fcc-widget-name { font-size: 14px; font-weight: 500; color: #1f2937; }
+    .fcc-widget-location { font-size: 12px; color: #6b7280; margin-top: 2px; }
+    .fcc-widget-status { font-size: 13px; font-weight: 500; text-align: right; }
+    .fcc-widget-status.open, .fcc-widget-single-status.open { color: #059669; }
+    .fcc-widget-status.upcoming, .fcc-widget-single-status.upcoming { color: #d97706; }
+    .fcc-widget-status.waitlist, .fcc-widget-single-status.waitlist { color: #2563eb; }
+    .fcc-widget-status.contact, .fcc-widget-single-status.contact { color: #4b5563; }
+    .fcc-widget-detail { font-size: 11px; color: #9ca3af; margin-top: 2px; text-align: right; }
+    .fcc-widget-footer { display: flex; justify-content: space-between; gap: 8px; padding: 8px 16px; background: #f9fafb; border-top: 1px solid #e5e7eb; font-size: 11px; color: #9ca3af; }
+    .fcc-widget-footer a { color: #2563eb; text-decoration: none; }
+    .fcc-widget-loading { padding: 24px; text-align: center; color: #6b7280; }
+    .fcc-widget-error { padding: 16px; text-align: center; color: #dc2626; font-size: 14px; }
+    .fcc-widget-single { padding: 16px; }
+    .fcc-widget-single-status { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+    .fcc-widget-spots { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .fcc-widget-spot-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 9999px; font-size: 12px; font-weight: 500; }
     .fcc-widget-spot-badge.infant { background: #fce7f3; color: #be185d; }
     .fcc-widget-spot-badge.toddler { background: #ffedd5; color: #c2410c; }
     .fcc-widget-spot-badge.preschool { background: #dcfce7; color: #15803d; }
@@ -134,214 +108,169 @@
   `;
   document.head.appendChild(style);
 
-  // Show loading state
-  container.innerHTML = '<div class="fcc-widget"><div class="fcc-widget-loading">Loading availability...</div></div>';
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
 
-  // Fetch data from Supabase using RPC function
-  async function fetchVacancyData() {
+  container.innerHTML = '<div class="fcc-widget"><div class="fcc-widget-loading">' + esc(S.loading) + '</div></div>';
+
+  var HEADERS = { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY };
+
+  function getJson(url, opts) {
+    return fetch(url, opts || { headers: HEADERS }).then(function(r) {
+      if (!r.ok) throw new Error('fetch failed: ' + r.status);
+      return r.json();
+    });
+  }
+
+  function listingsWhere(filter) {
+    return getJson(SUPABASE_URL + '/rest/v1/public_listings?select=' + COLS + '&' + filter);
+  }
+
+  // Provider mode: [row] or [] (not currently listed). Org mode: one entry per org home,
+  // { home, row } — home from get_org_vacancies (names only), row from public_listings or null.
+  function fetchVacancyData() {
     if (isProviderMode) {
-      // Single provider mode
-      const url = `${SUPABASE_URL}/rest/v1/rpc/get_provider_vacancy`;
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'apikey': SUPABASE_ANON_KEY,
-          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ license_num: providerLicense })
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch vacancy data');
-      }
-
-      return response.json();
-    } else {
-      // Organization mode
-      const url = `${SUPABASE_URL}/rest/v1/rpc/get_org_vacancies`;
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'apikey': SUPABASE_ANON_KEY,
-          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ org_slug: orgSlug || 'modern-education' })
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch vacancy data');
-      }
-
-      return response.json();
+      return listingsWhere('license_number=eq.' + encodeURIComponent(providerLicense));
     }
+    return getJson(SUPABASE_URL + '/rest/v1/rpc/get_org_vacancies', {
+      method: 'POST',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, HEADERS),
+      body: JSON.stringify({ org_slug: orgSlug || 'modern-education' })
+    }).then(function(homes) {
+      if (!homes || homes.length === 0) return [];
+      var names = homes.map(function(h) { return '"' + String(h.business_name).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'; });
+      return listingsWhere('business_name=in.(' + encodeURIComponent(names.join(',')) + ')').then(function(rows) {
+        return homes.map(function(h) {
+          var row = rows.filter(function(r) { return r.business_name === h.business_name && r.zip_code === h.zip_code; })[0] || null;
+          return { home: h, row: row };
+        });
+      });
+    });
   }
 
-  // Calculate vacancy status
-  function getVacancyStatus(vacancy) {
-    const totalSpots = (vacancy.infant_spots || 0) + (vacancy.toddler_spots || 0) +
-                       (vacancy.preschool_spots || 0) + (vacancy.school_age_spots || 0);
-
-    if (totalSpots > 0) {
-      const parts = [];
-      if (vacancy.infant_spots > 0) parts.push('Infant: ' + vacancy.infant_spots);
-      if (vacancy.toddler_spots > 0) parts.push('Toddler: ' + vacancy.toddler_spots);
-      if (vacancy.preschool_spots > 0) parts.push('Preschool: ' + vacancy.preschool_spots);
-      if (vacancy.school_age_spots > 0) parts.push('School Age: ' + vacancy.school_age_spots);
-
-      return {
-        status: 'open',
-        text: totalSpots + ' spot' + (totalSpots > 1 ? 's' : '') + ' open',
-        detail: parts.join(', '),
-        sortOrder: 1
-      };
-    }
-
-    // Check for upcoming based on available_date
-    if (vacancy.available_date) {
-      const availDate = new Date(vacancy.available_date);
-      const now = new Date();
-      const monthsDiff = (availDate.getFullYear() - now.getFullYear()) * 12 +
-                         (availDate.getMonth() - now.getMonth());
-
-      if (monthsDiff > 0 && monthsDiff <= 6) {
-        const monthName = availDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-        return {
-          status: 'upcoming',
-          text: 'Opening ' + monthName,
-          detail: 'Future availability',
-          sortOrder: 2
-        };
-      }
-    }
-
-    if (vacancy.waitlist_available) {
-      return {
-        status: 'waitlist',
-        text: 'Waitlist Open',
-        detail: 'Accepting waitlist',
-        sortOrder: 3
-      };
-    }
-
-    return {
-      status: 'full',
-      text: 'Currently Full',
-      detail: 'No current openings',
-      sortOrder: 4
-    };
+  // ---- same rules as the listings page (src/lib/upcoming.ts) ----
+  function parseDay(d) {
+    var m = d ? /^(\d{4})-(\d{2})-(\d{2})/.exec(d) : null;
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+  function reportedAges(l) {
+    return (l.infant_spots > 0 || l.accepting_infants) || (l.toddler_spots > 0 || l.accepting_toddlers) ||
+      (l.preschool_spots > 0 || l.accepting_preschool) || (l.school_age_spots > 0 || l.accepting_school_age);
+  }
+  function isUpcoming(l, now) {
+    var a = parseDay(l.available_date);
+    if (!a) return false;
+    var months = (a.getFullYear() - now.getFullYear()) * 12 + (a.getMonth() - now.getMonth());
+    if (months <= 0 || months > 6) return false;
+    return l.total_spots_available > 0 || reportedAges(l);
   }
 
-  // Render single provider widget
+  function getVacancyStatus(l) {
+    var now = new Date();
+    if (!l || !l.expires_at || new Date(l.expires_at) < now) {
+      return { status: 'contact', text: S.contact, sortOrder: 4 };
+    }
+    if (isUpcoming(l, now)) {
+      var month = parseDay(l.available_date).toLocaleString(S.locale, { month: 'long' });
+      return { status: 'upcoming', text: S.openingMonth.replace('{month}', month), sortOrder: 2 };
+    }
+    if (l.total_spots_available > 0) {
+      return { status: 'open', text: S.spotsOpen(l.total_spots_available), sortOrder: 1, showSpots: true };
+    }
+    if (l.waitlist_available) {
+      return { status: 'waitlist', text: S.waitlist, sortOrder: 3 };
+    }
+    return { status: 'contact', text: S.contact, sortOrder: 4 };
+  }
+
+  var AGES = [['infant_spots', 'infant', 'infant'], ['toddler_spots', 'toddler', 'toddler'],
+    ['preschool_spots', 'preschool', 'preschool'], ['school_age_spots', 'schoolAge', 'school-age']];
+
+  function spotParts(l) {
+    return AGES.filter(function(a) { return l[a[0]] > 0; }).map(function(a) { return { label: S[a[1]] + ': ' + l[a[0]], cls: a[2] }; });
+  }
+
+  function updatedText(ts) {
+    return ts ? S.updated + ' ' + new Date(ts).toLocaleDateString(S.locale, { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  }
+
+  function listingUrl(license) {
+    var lic = String(license || '').replace(/\D/g, '');
+    return lic.length === 9 ? SITE + '/' + lic : '';
+  }
+
   function renderSingle(data) {
-    if (!data || data.length === 0) {
-      container.innerHTML = '<div class="fcc-widget"><div class="fcc-widget-error">Provider not found</div></div>';
-      return;
-    }
-
-    const vacancy = data[0];
-    const statusInfo = getVacancyStatus(vacancy);
-
-    const spots = [];
-    if (vacancy.infant_spots > 0) {
-      spots.push(`<span class="fcc-widget-spot-badge infant">Infant: ${vacancy.infant_spots}</span>`);
-    }
-    if (vacancy.toddler_spots > 0) {
-      spots.push(`<span class="fcc-widget-spot-badge toddler">Toddler: ${vacancy.toddler_spots}</span>`);
-    }
-    if (vacancy.preschool_spots > 0) {
-      spots.push(`<span class="fcc-widget-spot-badge preschool">Preschool: ${vacancy.preschool_spots}</span>`);
-    }
-    if (vacancy.school_age_spots > 0) {
-      spots.push(`<span class="fcc-widget-spot-badge school-age">School Age: ${vacancy.school_age_spots}</span>`);
-    }
-
-    const updatedText = vacancy.last_updated
-      ? 'Updated ' + new Date(vacancy.last_updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-      : '';
-
-    container.innerHTML = `
-      <div class="fcc-widget">
-        <div class="fcc-widget-header">
-          <h3 class="fcc-widget-title">Current Availability</h3>
-        </div>
-        <div class="fcc-widget-single">
-          <div class="fcc-widget-single-status ${statusInfo.status}">${statusInfo.text}</div>
-          ${spots.length > 0 ? `<div class="fcc-widget-spots">${spots.join('')}</div>` : `<div class="fcc-widget-detail">${statusInfo.detail}</div>`}
-        </div>
-        <div class="fcc-widget-footer">${updatedText}</div>
-      </div>
-    `;
+    var l = data && data[0] ? data[0] : null;
+    var st = getVacancyStatus(l);
+    var spots = st.showSpots ? spotParts(l) : [];
+    var badges = spots.map(function(s) { return '<span class="fcc-widget-spot-badge ' + s.cls + '">' + esc(s.label) + '</span>'; }).join('');
+    var link = l ? listingUrl(l.license_number) : '';
+    container.innerHTML =
+      '<div class="fcc-widget">' +
+        '<div class="fcc-widget-header"><h3 class="fcc-widget-title">' + esc(S.titleOne) + '</h3></div>' +
+        '<div class="fcc-widget-single">' +
+          '<div class="fcc-widget-single-status ' + st.status + '">' + esc(st.text) + '</div>' +
+          (badges ? '<div class="fcc-widget-spots">' + badges + '</div>' : '') +
+        '</div>' +
+        '<div class="fcc-widget-footer"><span>' + esc(l ? updatedText(l.last_updated) : '') + '</span>' +
+          (link ? '<a href="' + link + '" target="_blank" rel="noopener">' + esc(S.seeListing) + ' &rarr;</a>' : '') +
+        '</div>' +
+      '</div>';
   }
 
-  // Render multi-location widget
-  function renderMulti(data) {
-    // Add status info and sort
-    const locations = data.map(v => ({
-      ...v,
-      ...getVacancyStatus(v)
-    })).sort((a, b) => {
-      if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
-      return a.business_name.localeCompare(b.business_name);
+  function renderMulti(items) {
+    var locations = items.map(function(it) {
+      return { home: it.home, row: it.row, st: getVacancyStatus(it.row) };
+    }).sort(function(a, b) {
+      return (a.st.sortOrder - b.st.sortOrder) || String(a.home.business_name).localeCompare(String(b.home.business_name));
     });
 
-    const lastUpdated = locations.reduce((latest, loc) => {
-      if (loc.last_updated && (!latest || new Date(loc.last_updated) > new Date(latest))) {
-        return loc.last_updated;
-      }
-      return latest;
+    var lastUpdated = locations.reduce(function(latest, loc) {
+      var ts = loc.row && loc.row.last_updated;
+      return ts && (!latest || new Date(ts) > new Date(latest)) ? ts : latest;
     }, null);
 
-    const rows = locations.map(loc => {
-      // Build link: linkBase/neighborhood.html (e.g., https://www.daycaresf.com/hayes-valley.html)
-      const slug = (loc.neighborhood || loc.business_name).toLowerCase().replace(/\s+/g, '-');
-      const href = linkBase ? `${linkBase}/${slug}.html` : '';
-      return `
-        <a href="${href || 'javascript:void(0)'}" class="fcc-widget-row">
-          <div>
-            <div class="fcc-widget-name">${loc.business_name}</div>
-            <div class="fcc-widget-location">${loc.neighborhood || loc.zip_code}</div>
-          </div>
-          <div>
-            <div class="fcc-widget-status ${loc.status}">${loc.text}</div>
-            <div class="fcc-widget-detail">${loc.detail}</div>
-          </div>
-        </a>
-      `;
+    var rows = locations.map(function(loc) {
+      var h = loc.home;
+      var href = '';
+      if (linkBase) {
+        var slug = (h.neighborhood || h.business_name).toLowerCase().replace(/\s+/g, '-');
+        href = linkBase + '/' + slug + '.html';
+      } else if (loc.row) {
+        href = listingUrl(loc.row.license_number);
+      }
+      var detail = loc.st.showSpots ? spotParts(loc.row).map(function(s) { return s.label; }).join(', ') : '';
+      var inner =
+        '<div><div class="fcc-widget-name">' + esc(h.business_name) + '</div>' +
+          '<div class="fcc-widget-location">' + esc(h.neighborhood || h.zip_code) + '</div></div>' +
+        '<div><div class="fcc-widget-status ' + loc.st.status + '">' + esc(loc.st.text) + '</div>' +
+          (detail ? '<div class="fcc-widget-detail">' + esc(detail) + '</div>' : '') + '</div>';
+      return href
+        ? '<a href="' + esc(href) + '" class="fcc-widget-row"' + (linkBase ? '' : ' target="_blank" rel="noopener"') + '>' + inner + '</a>'
+        : '<div class="fcc-widget-row">' + inner + '</div>';
     }).join('');
 
-    const updatedText = lastUpdated
-      ? 'Updated ' + new Date(lastUpdated).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-      : '';
-
-    container.innerHTML = `
-      <div class="fcc-widget">
-        <div class="fcc-widget-header">
-          <h3 class="fcc-widget-title">Program Availability</h3>
-        </div>
-        ${rows}
-        <div class="fcc-widget-footer">${updatedText}</div>
-      </div>
-    `;
+    container.innerHTML =
+      '<div class="fcc-widget">' +
+        '<div class="fcc-widget-header"><h3 class="fcc-widget-title">' + esc(S.titleMany) + '</h3></div>' +
+        rows +
+        '<div class="fcc-widget-footer"><span>' + esc(updatedText(lastUpdated)) + '</span></div>' +
+      '</div>';
   }
 
-  // Initialize
   fetchVacancyData()
-    .then(data => {
-      if (!data || data.length === 0) {
-        container.innerHTML = '<div class="fcc-widget"><div class="fcc-widget-error">No data found</div></div>';
-        return;
-      }
+    .then(function(data) {
       if (isProviderMode) {
         renderSingle(data);
+      } else if (!data || data.length === 0) {
+        container.innerHTML = '<div class="fcc-widget"><div class="fcc-widget-error">' + esc(S.noData) + '</div></div>';
       } else {
         renderMulti(data);
       }
     })
-    .catch(err => {
+    .catch(function(err) {
       console.error('FCC Widget Error:', err);
-      container.innerHTML = '<div class="fcc-widget"><div class="fcc-widget-error">Unable to load availability</div></div>';
+      container.innerHTML = '<div class="fcc-widget"><div class="fcc-widget-error">' + esc(S.error) + '</div></div>';
     });
-
 })();

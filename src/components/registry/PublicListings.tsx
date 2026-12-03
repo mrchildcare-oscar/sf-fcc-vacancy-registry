@@ -107,6 +107,11 @@ export function PublicListings({ listings, loading, isProvider = false }: Public
   const [showWaitlistSection, setShowWaitlistSection] = useState(false);
   const [inquiryListing, setInquiryListing] = useState<PublicListing | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
+  // Direct listing link: #public?license=<CCLD license #> opens that one home with
+  // its card expanded (for families a provider sends straight to their listing).
+  const [linkedLicense, setLinkedLicense] = useState<string | null>(null);
+  const [linkedNotFound, setLinkedNotFound] = useState(false);
+  const linkedHandled = useRef(false);
 
   // Render freshness-aware "last updated" timestamp
   const openingMonth = (l: PublicListing) => {
@@ -289,6 +294,14 @@ export function PublicListings({ listings, loading, isProvider = false }: Public
     const q = params.get('q') || params.get('search');
     if (q) next.search = q;
 
+    // A direct listing link wins over a free-text search. License numbers are
+    // unique per provider, so the existing license-# search narrows to one home.
+    const license = (params.get('license') || '').replace(/\D/g, '');
+    if (license.length >= 6) {
+      next.search = license;
+      setLinkedLicense(license);
+    }
+
     if (Object.keys(next).length > 0) {
       setFilters(prev => ({ ...prev, ...next }));
       // Open the filter panel when a panel-based filter is active so the
@@ -316,10 +329,14 @@ export function PublicListings({ listings, loading, isProvider = false }: Public
     if (filters.language) params.set('language', filters.language);
     if (filters.schedule) params.set('schedule', filters.schedule);
     if (filters.elfa_only) params.set('elfa', '1');
-    if (filters.search) params.set('q', filters.search);
+    if (filters.search && linkedLicense && filters.search === linkedLicense) {
+      params.set('license', linkedLicense);
+    } else if (filters.search) {
+      params.set('q', filters.search);
+    }
     const qs = params.toString();
     window.history.replaceState(null, '', qs ? `#public?${qs}` : '#public');
-  }, [filters]);
+  }, [filters, linkedLicense]);
 
   // Handle listing click with analytics tracking
   const handleListingClick = useCallback((listing: PublicListing) => {
@@ -528,6 +545,44 @@ export function PublicListings({ listings, loading, isProvider = false }: Public
       setShowStaleSection(true);
     }
   }, [freshListings.length, staleListings.length]);
+
+  // Direct listing link: once listings have loaded, open the linked home's card,
+  // reveal the collapsed section it sits in, and scroll it into view. If the home
+  // isn't shown on the registry right now, drop the search and say so instead of
+  // leaving the family on an empty page.
+  useEffect(() => {
+    if (!linkedLicense || linkedHandled.current || loading || listings.length === 0) return;
+    linkedHandled.current = true;
+    const digits = (s?: string | null) => (s || '').replace(/\D/g, '');
+    const shown = [...listingsWithOpenings, ...upcomingListings, ...fullWithWaitlist];
+    const target = shown.find(l => digits(l.license_number) === linkedLicense);
+    if (!target) {
+      setLinkedNotFound(true);
+      setLinkedLicense(null);
+      setFilters(prev => ({ ...prev, search: undefined }));
+      return;
+    }
+    if (fullWithWaitlist.some(l => l.provider_id === target.provider_id)) setShowWaitlistSection(true);
+    if (staleListings.some(l => l.provider_id === target.provider_id)) setShowStaleSection(true);
+    setExpandedListing(target.provider_id);
+    trackListingView(target.provider_id, target.business_name, 'direct_link');
+    window.setTimeout(() => {
+      const card = document.querySelector<HTMLElement>(`[data-provider-id="${target.provider_id}"]`);
+      if (!card) return;
+      // Land the card's top (the program name) just below any sticky header,
+      // which is tall on phones and would otherwise cover it.
+      let stickyBottom = 0;
+      document.querySelectorAll<HTMLElement>('header, nav, div, section').forEach(el => {
+        const pos = getComputedStyle(el).position;
+        if (pos !== 'sticky' && pos !== 'fixed') return;
+        const r = el.getBoundingClientRect();
+        // Stacked bars: a fixed top bar plus the sticky search header beneath it.
+        if (r.top < 120 && r.height < window.innerHeight * 0.7) stickyBottom = Math.max(stickyBottom, r.bottom);
+      });
+      const y = card.getBoundingClientRect().top + window.scrollY - stickyBottom - 12;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }, 150);
+  }, [linkedLicense, loading, listings.length, listingsWithOpenings, upcomingListings, fullWithWaitlist, staleListings]);
 
   // Group listings by neighborhood for display (only fresh + aging)
   const groupedListings = useMemo(() => {
@@ -1258,6 +1313,12 @@ export function PublicListings({ listings, loading, isProvider = false }: Public
           <Shuffle size={13} className="text-gray-400" />
           <span>{t('publicListings.fairnessNotice')}</span>
         </div>
+
+        {linkedNotFound && (
+          <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">
+            {t('publicListings.linkedNotFound')}
+          </div>
+        )}
 
         {/* Provider Listings */}
         <div id="provider-listings">

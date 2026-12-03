@@ -323,6 +323,7 @@
     "onlyElfa": "Only ELFA programs",
     "noMatches": "No matches found",
     "noMatchesHelp": "Try adjusting your filters or search",
+    "linkedNotFound": "That program isn't listed right now. Here are other programs with openings.",
     "spotsOpen": "spots open",
     "hasOpenings": "Openings",
     "contact": "Contact",

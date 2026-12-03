@@ -77,10 +77,11 @@ export function trackPageView(view: ViewName) {
 }
 
 // Provider listing interactions
-export function trackListingView(providerId: string, providerName: string) {
+export function trackListingView(providerId: string, providerName: string, source?: 'direct_link') {
   track('listing_view', {
     provider_id: providerId,
     provider_name: providerName,
+    ...(source ? { source } : {}),
   });
   logView('listing_view', { provider_id: providerId });
 }

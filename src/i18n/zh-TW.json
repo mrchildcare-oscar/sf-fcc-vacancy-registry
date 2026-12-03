@@ -323,6 +323,7 @@
     "onlyElfa": "僅顯示 ELFA 機構",
     "noMatches": "找不到符合的結果",
     "noMatchesHelp": "請嘗試調整篩選條件或搜尋內容",
+    "linkedNotFound": "這個托兒計畫暫時不在列表上，下面是其他有空位的托兒計畫。",
     "spotsOpen": "個空缺",
     "hasOpenings": "有空缺",
     "contact": "聯絡方式",

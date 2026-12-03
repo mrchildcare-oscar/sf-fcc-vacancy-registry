@@ -53,6 +53,20 @@ or Chinese wording is always listed under "Needs review" until Oscar signs it of
 - Hidden `?redesign=1` mockup screen (`src/redesign/screens/EligibilityScreen.tsx`) still says "ELFA covers your
   full tuition" with a made-up "$0/mo" and "About $400/mo". Not linked from the site.
 
+## 2026-12-03: direct listing links + Children's Council web address fix
+Prod deployment `dpl_5wMqUD93W52rj7cZAZdEdVxeVRmb` (commit `756ccc9`, clean `git archive` export, deployed
+00:54). Roll back to: `dpl_Cp15MBviYaDFBVFWveXmhVXkGjWQ`.
+
+Added: `/#public?license=<CCLD #>` opens one home with its card expanded and scrolled below the sticky header,
+opening the Older / Currently Full section if needed; unknown license → full list + note
+(`PublicListings.tsx`). PostHog `listing_view` carries `source: direct_link` for these opens (`analytics.ts`).
+Plan, data and decisions: `docs/listing-link-plan.md`.
+Fixed: homepage fallback text (`index.html`) gave Children's Council's site as `childcaresf.org`, a domain that
+does not resolve; now `childrenscouncil.org`, matching `src/lib/eligibility.ts` and the static guide pages.
+Also shipped (already committed, first time in prod): `npm run review` harness; `/links.html` lists `/go/donate`.
+Needs review: new key `publicListings.linkedNotFound`. ES "Ese programa no aparece en la lista en este momento.
+Aquí hay otros programas con vacantes." ZH 「這個托兒計畫暫時不在列表上，下面是其他有空位的托兒計畫。」
+
 ## 2026-11-26: code-review fixes (zh counts, one "open today" rule, zh donate wording)
 Prod deployment `dpl_Cp15MBviYaDFBVFWveXmhVXkGjWQ` (commit `95f29ce`, built from GitHub, deployed 11:56).
 Roll back to: `dpl_FoGwu7pHJqBibtnNra7KtznEhwnh`. Preview reviewed by Oscar (`sf-fcc-vacancy-registry-bq08jhpm8`);

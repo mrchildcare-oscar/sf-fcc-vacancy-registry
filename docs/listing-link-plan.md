@@ -1,7 +1,8 @@
 # Plan: one link per listing (for provider-referred families)
 
-Status: DIRECT LINK BUILT LOCALLY 2026-12-03 (uncommitted, not deployed). Static homepage
-HTML and orientation copy not started. Drafted 2026-12-02.
+Status: DIRECT LINK LIVE 2026-12-03 (prod `dpl_5wMqUD93W52rj7cZAZdEdVxeVRmb`, commit
+`756ccc9`; see CHANGELOG). Static homepage HTML and orientation copy not started.
+Drafted 2026-12-02.
 
 Built: `PublicListings.tsx` (license param → narrowed list, card expanded, sections opened,
 scroll below sticky header, not-found note), `analytics.ts` (`source: 'direct_link'` on

@@ -53,6 +53,20 @@ or Chinese wording is always listed under "Needs review" until Oscar signs it of
 - Hidden `?redesign=1` mockup screen (`src/redesign/screens/EligibilityScreen.tsx`) still says "ELFA covers your
   full tuition" with a made-up "$0/mo" and "About $400/mo". Not linked from the site.
 
+## 2026-12-03: embed widget stops showing expired openings
+Prod deployment `dpl_AehNiWSppgHh9mbCffEnSZKoK4DF` (commits `4da79f4` + `fadd4ec`, clean `git archive` export).
+Roll back to: `dpl_Go4817yDtDdoGeiqR7LwmjbV1yEL`.
+
+Fixed: `public/widget.js` read RPCs that ignore `expires_at` (90 of 129 active providers had an expired
+listing still carrying spots; e.g. a Feb. 11 listing showed "9 spots open"). Now reads `public_listings`
+(no DB change): expired → "Contact for current availability", no counts; open / opening soon / waitlist
+rules match `src/lib/upcoming.ts` (Sunset: "2 spots open" → "Opening January", as on the site);
+`data-lang` en/es/zh; "See full listing" → `familychildcaresf.com/<license>`; names escaped.
+Affects every embed, incl. daycaresf.com — verified live: homepage (org mode), /locations/sunset/,
+/locations/hayes-valley/. Plan for the provider page + self-built-site data: `docs/provider-page-plan.md`.
+Needs review: new strings marked NEW in widget.js (ZH 目前空位 / 各托兒計畫空位 / 請直接聯絡查詢最新空位 /
+查看完整資料 and the ES ones; EN "Contact for current availability", "See full listing").
+
 ## 2026-12-03: short listing links (familychildcaresf.com/<license #>)
 Prod deployment `dpl_Go4817yDtDdoGeiqR7LwmjbV1yEL` (commit `a3638dc`, clean `git archive` export). Roll back
 to: `dpl_HzkKX4cd1eFbMRNrBav9upvzWozz`.

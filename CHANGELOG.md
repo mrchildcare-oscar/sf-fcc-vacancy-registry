@@ -53,6 +53,17 @@ or Chinese wording is always listed under "Needs review" until Oscar signs it of
 - Hidden `?redesign=1` mockup screen (`src/redesign/screens/EligibilityScreen.tsx`) still says "ELFA covers your
   full tuition" with a made-up "$0/mo" and "About $400/mo". Not linked from the site.
 
+## 2026-12-03: eligibility-tool source line translated (ES/ZH)
+Prod deployment `dpl_8X9s2a6EAMJFHLu5iKxPPbXAcQ2H` (commit `47ceba6`, clean `git archive` export, deployed
+01:18). Roll back to: `dpl_5uhL5RrXALZPGBtaoaudTfK2NSQP`.
+
+Fixed: `eligibility.sourceNote` / `sourceLink` were still English in `es.json` and `zh-TW.json` (since
+`d4527c0`); spotted by Oscar on the Chinese page. Built from reviewed static-page wording
+(`/zh/financial-assistance/`, `/es/financial-assistance/`). Scan of all keys: no other ES/ZH value left in
+English (only "Head Start" and email placeholders, intentional).
+Needs review: ZH 「資料來源」 with 收入上限 and link 「到 sf.gov 看官方網頁」; ES "provienen del" and
+"Vea la página oficial en sf.gov".
+
 ## 2026-12-03: direct links work in an already-open tab
 Prod deployment `dpl_5uhL5RrXALZPGBtaoaudTfK2NSQP` (commit `a222f49`, clean `git archive` export, deployed
 01:09). Roll back to: `dpl_5wMqUD93W52rj7cZAZdEdVxeVRmb`.

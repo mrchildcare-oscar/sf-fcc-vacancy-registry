@@ -64,8 +64,9 @@ Added: `data-spots="hide"` on the embed code: "Openings" (reviewed `publicListin
 no counts. `/providers` widget builder (EN/ES/ZH, `scripts/generate-providers-page.mjs`) has a
 "Number of spots: Show / Hide" menu that sets it. Hidden counts are still in the public listing data and on the
 listing page; this only changes the provider's own widget.
-Needs review: new ZH 空位數量 / 顯示 / 不顯示 and the note 「如果不想讓人看到有幾個空位，可以選「不顯示」。家長還是會看到收哪個年齡組、什麼時候開始。」;
-new ES "Número de espacios: Mostrar / Ocultar" and its note; date fills "1月17日開放", "Vacante en 17 de enero".
+Reviewed (Oscar, 2026-12-04, "Chinese looks fine, keep it"): ZH 空位數量 / 顯示 / 不顯示, the builder note
+「如果不想讓人看到有幾個空位，可以選「不顯示」。家長還是會看到收哪個年齡組、什麼時候開始。」 and the date fill 「1月17日開放」.
+Needs review: new ES "Número de espacios: Mostrar / Ocultar" and its note; date fill "Vacante en 17 de enero".
 
 ## 2026-12-03: widget example number 000000000
 Prod deployment `dpl_6L1kMczqWzWFdUFJkiy9ELGzWQML` (commit `4faa0d5`, deployed 11:27). Roll back to:

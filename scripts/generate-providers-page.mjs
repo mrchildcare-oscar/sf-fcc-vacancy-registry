@@ -88,8 +88,8 @@ const COPY = {
     step2: '選擇方框的語言。',
     step3: '複製代碼，貼到您的網站。大部分網站工具都有「嵌入」或「HTML」區塊可以用。',
     language: '語言',
-    spots: '空位數量', spotsShow: '顯示', spotsHide: '不顯示', // NEW 2026-12-04, needs Oscar's review
-    spotsNote: '如果不想讓人看到有幾個空位，可以選「不顯示」。家長還是會看到收哪個年齡組、什麼時候開始。', // NEW, needs Oscar's review
+    spots: '空位數量', spotsShow: '顯示', spotsHide: '不顯示', // reviewed by Oscar 2026-12-04
+    spotsNote: '如果不想讓人看到有幾個空位，可以選「不顯示」。家長還是會看到收哪個年齡組、什麼時候開始。', // reviewed by Oscar 2026-12-04
     preview: '顯示預覽',
     badLicense: '請輸入九位數的執照號碼。',
     previewLabel: '預覽',

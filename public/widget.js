@@ -9,6 +9,7 @@
  *   data-org       several programs (organization slug), instead of data-provider
  *   data-link-base org mode: link rows to <link-base>/<neighborhood>.html (daycaresf.com uses this)
  *   data-lang      en (default), es, zh / zh-TW
+ *   data-spots     "hide" = no spot counts: "Openings" and the age groups, without how many (2026-12-04)
  *
  * Openings follow the same rules as the listings on familychildcaresf.com (2026-12-03):
  *   - data comes from the public_listings view (expired >30 days already dropped there);
@@ -39,6 +40,8 @@
   var providerLicense = (container.dataset.provider || '').replace(/\D/g, '');
   var linkBase = container.dataset.linkBase || container.getAttribute('data-link-base') || '';
   var isProviderMode = !!providerLicense;
+  // A provider who'd rather not show how many spots are empty: age groups and dates still show, counts don't.
+  var hideCounts = String(container.getAttribute('data-spots') || '').toLowerCase() === 'hide';
   // Example number for demos and the provider video (2026-12-03): sample data, no network call, labeled "Example".
   // Real CA license numbers never start with 0 (SF ones start with 38), so it can't match a program.
   var DEMO_LICENSE = '000000000';
@@ -52,7 +55,7 @@
       locale: 'en-US',
       titleOne: 'Current Availability', titleMany: 'Program Availability', loading: 'Loading availability...',
       spotsOpen: function(n) { return n + ' spot' + (n > 1 ? 's' : '') + ' open'; },
-      openingMonth: 'Opening {month}', waitlist: 'Waitlist Open',
+      openingMonth: 'Opening {month}', waitlist: 'Waitlist Open', hasOpenings: 'Openings',
       contact: 'Contact for current availability', // NEW
       updated: 'Updated', seeListing: 'See full listing', // NEW
       error: 'Unable to load availability', noData: 'No data found', example: 'Example', // example NEW
@@ -64,7 +67,7 @@
       titleOne: 'Disponibilidad actual', titleMany: 'Disponibilidad de los programas', // NEW
       loading: 'Cargando...', // NEW
       spotsOpen: function(n) { return n + ' espacios disponibles'; },
-      openingMonth: 'Vacante en {month}', waitlist: 'Lista de espera disponible',
+      openingMonth: 'Vacante en {month}', waitlist: 'Lista de espera disponible', hasOpenings: 'Disponible',
       contact: 'Comuníquese para confirmar la disponibilidad', // NEW
       updated: 'Última actualización', seeListing: 'Ver información completa', // seeListing NEW
       error: 'No se pudo cargar la disponibilidad', noData: 'No se encontraron datos', example: 'Ejemplo', // NEW
@@ -76,7 +79,7 @@
       titleOne: '目前空位', titleMany: '各托兒計畫空位', // NEW
       loading: '載入中…', // NEW
       spotsOpen: function(n) { return n + ' 個空缺'; },
-      openingMonth: '{month}開放', waitlist: '候補名單開放',
+      openingMonth: '{month}開放', waitlist: '候補名單開放', hasOpenings: '有空缺',
       contact: '請直接聯絡查詢最新空位', // NEW
       updated: '最後更新', seeListing: '查看完整資料', // seeListing NEW
       error: '暫時無法載入空位資料', noData: '找不到資料', example: '範例', // NEW
@@ -197,7 +200,7 @@
       return { status: 'upcoming', text: S.openingMonth.replace('{month}', day), sortOrder: 2, showSpots: true, upcoming: true };
     }
     if (l.total_spots_available > 0) {
-      return { status: 'open', text: S.spotsOpen(l.total_spots_available), sortOrder: 1, showSpots: true };
+      return { status: 'open', text: hideCounts ? S.hasOpenings : S.spotsOpen(l.total_spots_available), sortOrder: 1, showSpots: true };
     }
     if (l.waitlist_available) {
       return { status: 'waitlist', text: S.waitlist, sortOrder: 3 };
@@ -213,7 +216,7 @@
   function spotParts(l, upcoming) {
     return AGES.filter(function(a) { return l[a[0]] > 0 || (upcoming && l[a[3]]); }).map(function(a) {
       var name = S[a[1]] + ' (' + S[a[1] + 'Age'] + ')';
-      return { label: l[a[0]] > 0 ? name + ': ' + l[a[0]] : name, cls: a[2] };
+      return { label: l[a[0]] > 0 && !hideCounts ? name + ': ' + l[a[0]] : name, cls: a[2] };
     });
   }
 

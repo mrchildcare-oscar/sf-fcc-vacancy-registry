@@ -15,7 +15,8 @@
  *   - a listing past its expires_at shows NO spot counts, only "Contact for current availability"
  *     (before this, the widget showed spots from listings that had expired months ago);
  *   - "Opening <month>" when the available date is in a later month, up to 6 months out
- *     (src/lib/upcoming.ts isUpcoming), before counting spots.
+ *     (src/lib/upcoming.ts isUpcoming), before counting spots; shown with the day ("Opening January 17") and
+ *     the age groups it is for (2026-12-04). Every age badge carries its range, e.g. "Toddler (2-3 yrs): 2".
  * Read-only, anon key, same access as any site visitor. Never shows phone, email or address.
  */
 (function() {
@@ -55,7 +56,8 @@
       contact: 'Contact for current availability', // NEW
       updated: 'Updated', seeListing: 'See full listing', // NEW
       error: 'Unable to load availability', noData: 'No data found', example: 'Example', // example NEW
-      infant: 'Infant', toddler: 'Toddler', preschool: 'Preschool', schoolAge: 'School Age'
+      infant: 'Infant', toddler: 'Toddler', preschool: 'Preschool', schoolAge: 'School Age',
+      infantAge: 'Under 2', toddlerAge: '2-3 yrs', preschoolAge: '3-5 yrs', schoolAgeAge: '6+ yrs'
     },
     es: {
       locale: 'es-US',
@@ -66,7 +68,8 @@
       contact: 'Comuníquese para confirmar la disponibilidad', // NEW
       updated: 'Última actualización', seeListing: 'Ver información completa', // seeListing NEW
       error: 'No se pudo cargar la disponibilidad', noData: 'No se encontraron datos', example: 'Ejemplo', // NEW
-      infant: 'Bebé', toddler: 'Niño pequeño', preschool: 'Preescolar', schoolAge: 'Edad escolar'
+      infant: 'Bebé', toddler: 'Niño pequeño', preschool: 'Preescolar', schoolAge: 'Edad escolar',
+      infantAge: 'Menor de 2', toddlerAge: '2-3 años', preschoolAge: '3-5 años', schoolAgeAge: '6+ años'
     },
     zh: {
       locale: 'zh-TW',
@@ -77,7 +80,8 @@
       contact: '請直接聯絡查詢最新空位', // NEW
       updated: '最後更新', seeListing: '查看完整資料', // seeListing NEW
       error: '暫時無法載入空位資料', noData: '找不到資料', example: '範例', // NEW
-      infant: '嬰兒', toddler: '幼兒', preschool: '學前兒童', schoolAge: '學齡兒童'
+      infant: '嬰兒', toddler: '幼兒', preschool: '學前兒童', schoolAge: '學齡兒童',
+      infantAge: '2歲以下', toddlerAge: '2-3歲', preschoolAge: '3-5歲', schoolAgeAge: '6歲以上'
     }
   };
   var S = STR[LANG];
@@ -187,8 +191,10 @@
       return { status: 'contact', text: S.contact, sortOrder: 4 };
     }
     if (isUpcoming(l, now)) {
-      var month = parseDay(l.available_date).toLocaleString(S.locale, { month: 'long' });
-      return { status: 'upcoming', text: S.openingMonth.replace('{month}', month), sortOrder: 2 };
+      // Day as well as month, and the age groups beside it (2026-12-04: a parent read Sunset's "Opening January"
+      // as an opening for any age; the toddler-only detail had been dropped).
+      var day = parseDay(l.available_date).toLocaleDateString(S.locale, { month: 'long', day: 'numeric' });
+      return { status: 'upcoming', text: S.openingMonth.replace('{month}', day), sortOrder: 2, showSpots: true, upcoming: true };
     }
     if (l.total_spots_available > 0) {
       return { status: 'open', text: S.spotsOpen(l.total_spots_available), sortOrder: 1, showSpots: true };
@@ -199,11 +205,16 @@
     return { status: 'contact', text: S.contact, sortOrder: 4 };
   }
 
-  var AGES = [['infant_spots', 'infant', 'infant'], ['toddler_spots', 'toddler', 'toddler'],
-    ['preschool_spots', 'preschool', 'preschool'], ['school_age_spots', 'schoolAge', 'school-age']];
+  var AGES = [['infant_spots', 'infant', 'infant', 'accepting_infants'], ['toddler_spots', 'toddler', 'toddler', 'accepting_toddlers'],
+    ['preschool_spots', 'preschool', 'preschool', 'accepting_preschool'], ['school_age_spots', 'schoolAge', 'school-age', 'accepting_school_age']];
 
-  function spotParts(l) {
-    return AGES.filter(function(a) { return l[a[0]] > 0; }).map(function(a) { return { label: S[a[1]] + ': ' + l[a[0]], cls: a[2] }; });
+  // Each age group with its age range, e.g. "Toddler (2-3 yrs): 2". For an upcoming opening, age groups the home
+  // marked as accepting but gave no count for are listed by name (same groups as the listings page's upcomingAges).
+  function spotParts(l, upcoming) {
+    return AGES.filter(function(a) { return l[a[0]] > 0 || (upcoming && l[a[3]]); }).map(function(a) {
+      var name = S[a[1]] + ' (' + S[a[1] + 'Age'] + ')';
+      return { label: l[a[0]] > 0 ? name + ': ' + l[a[0]] : name, cls: a[2] };
+    });
   }
 
   function updatedText(ts) {
@@ -218,7 +229,7 @@
   function renderSingle(data) {
     var l = data && data[0] ? data[0] : null;
     var st = getVacancyStatus(l);
-    var spots = st.showSpots ? spotParts(l) : [];
+    var spots = st.showSpots ? spotParts(l, st.upcoming) : [];
     var badges = spots.map(function(s) { return '<span class="fcc-widget-spot-badge ' + s.cls + '">' + esc(s.label) + '</span>'; }).join('');
     var link = l ? listingUrl(l.license_number) : '';
     var updated = l ? updatedText(l.last_updated) : '';
@@ -260,7 +271,7 @@
       } else if (loc.row) {
         href = listingUrl(loc.row.license_number);
       }
-      var detail = loc.st.showSpots ? spotParts(loc.row).map(function(s) { return s.label; }).join(', ') : '';
+      var detail = loc.st.showSpots ? spotParts(loc.row, loc.st.upcoming).map(function(s) { return s.label; }).join(', ') : '';
       var inner =
         '<div><div class="fcc-widget-name">' + esc(h.business_name) + '</div>' +
           '<div class="fcc-widget-location">' + esc(h.neighborhood || h.zip_code) + '</div></div>' +

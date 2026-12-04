@@ -53,6 +53,20 @@ or Chinese wording is always listed under "Needs review" until Oscar signs it of
 - Hidden `?redesign=1` mockup screen (`src/redesign/screens/EligibilityScreen.tsx`) still says "ELFA covers your
   full tuition" with a made-up "$0/mo" and "About $400/mo". Not linked from the site.
 
+## 2026-12-04: widget shows the opening day and age groups; providers can hide spot counts
+Prod deployment `dpl_WLRrJWzW2XPdf1qLLRNQ6uw7Pt1t` (commit `1b90edd`, Oscar: "Go to prod"). Roll back to:
+`dpl_6L1kMczqWzWFdUFJkiy9ELGzWQML`.
+
+Fixed: `public/widget.js` upcoming openings read "Opening January 17" plus the age groups they are for (a parent
+read Sunset's bare "Opening January" as an opening for any age; regression from the 12-03 entry below). Every age
+badge carries its range from the reviewed `vacancy.*Age` strings, e.g. "Toddler (2-3 yrs): 2".
+Added: `data-spots="hide"` on the embed code: "Openings" (reviewed `publicListings.hasOpenings`) and age groups,
+no counts. `/providers` widget builder (EN/ES/ZH, `scripts/generate-providers-page.mjs`) has a
+"Number of spots: Show / Hide" menu that sets it. Hidden counts are still in the public listing data and on the
+listing page; this only changes the provider's own widget.
+Needs review: new ZH 空位數量 / 顯示 / 不顯示 and the note 「如果不想讓人看到有幾個空位，可以選「不顯示」。家長還是會看到收哪個年齡組、什麼時候開始。」;
+new ES "Número de espacios: Mostrar / Ocultar" and its note; date fills "1月17日開放", "Vacante en 17 de enero".
+
 ## 2026-12-03: widget example number 000000000
 Prod deployment `dpl_6L1kMczqWzWFdUFJkiy9ELGzWQML` (commit `4faa0d5`, deployed 11:27). Roll back to:
 `dpl_CYhRurcWpsiaRrSL8MRMxCfYaHtZ`.

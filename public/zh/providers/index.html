@@ -336,6 +336,12 @@
                 <option value="zh" selected>中文</option>
               </select>
             </label>
+            <label>空位數量
+              <select id="widget-spots">
+                <option value="show" selected>顯示</option>
+                <option value="hide">不顯示</option>
+              </select>
+            </label>
             <button class="tool-btn" type="submit">顯示預覽</button>
           </form>
           <div class="tool-error" id="widget-error" role="alert"></div>
@@ -347,6 +353,7 @@
             <p><button class="tool-btn secondary" type="button" id="widget-copy">複製代碼</button></p>
           </div>
         </div>
+        <p class="tool-note">如果不想讓人看到有幾個空位，可以選「不顯示」。家長還是會看到收哪個年齡組、什麼時候開始。</p>
         <p class="tool-note">只有資料是最新的時候，方框才會顯示空位數量；資料過期的話，會顯示「請直接聯絡查詢最新空位」。</p>
       </div>
 
@@ -366,14 +373,15 @@
     var form = document.getElementById('widget-form');
     var lic = document.getElementById('widget-license');
     var langSel = document.getElementById('widget-lang');
+    var spotsSel = document.getElementById('widget-spots');
     var err = document.getElementById('widget-error');
     var result = document.getElementById('widget-result');
     var preview = document.getElementById('widget-preview');
     var code = document.getElementById('widget-code');
     var copyBtn = document.getElementById('widget-copy');
 
-    function snippet(license, lang) {
-      var attrs = 'data-provider="' + license + '"' + (lang === 'en' ? '' : ' data-lang="' + lang + '"');
+    function snippet(license, lang, hide) {
+      var attrs = 'data-provider="' + license + '"' + (lang === 'en' ? '' : ' data-lang="' + lang + '"') + (hide ? ' data-spots="hide"' : '');
       return '<div id="fcc-vacancy-widget" ' + attrs + '></div>\n' +
         '<script src="https://familychildcaresf.com/widget.js"></' + 'script>';
     }
@@ -389,17 +397,20 @@
       box.id = 'fcc-vacancy-widget';
       box.setAttribute('data-provider', license);
       if (lang !== 'en') box.setAttribute('data-lang', lang);
+      var hide = spotsSel.value === 'hide';
+      if (hide) box.setAttribute('data-spots', 'hide');
       preview.appendChild(box);
       var s = document.createElement('script');
       s.src = '/widget.js?t=' + Date.now();
       preview.appendChild(s);
-      code.value = snippet(license, lang);
+      code.value = snippet(license, lang, hide);
       copyBtn.textContent = S.copy;
       result.hidden = false;
     }
 
     form.addEventListener('submit', function (e) { e.preventDefault(); show(); });
     langSel.addEventListener('change', function () { if (!result.hidden) show(); });
+    spotsSel.addEventListener('change', function () { if (!result.hidden) show(); });
     copyBtn.addEventListener('click', function () {
       code.select();
       var done = function () { copyBtn.textContent = S.copied; };

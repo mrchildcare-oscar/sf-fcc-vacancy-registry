@@ -42,6 +42,8 @@ const COPY = {
     step2: 'Pick a language for the box.',
     step3: 'Copy the code and paste it into your website. Most website builders have an "Embed" or "HTML" block for this.',
     language: 'Language',
+    spots: 'Number of spots', spotsShow: 'Show', spotsHide: 'Hide', // NEW 2026-12-04
+    spotsNote: 'Choose "Hide" if you would rather not show how many spots you have. Families still see which age groups and when.', // NEW
     preview: 'Show preview',
     badLicense: 'Please enter a 9-digit license number.',
     previewLabel: 'Preview',
@@ -63,6 +65,8 @@ const COPY = {
     step2: 'Elija el idioma del recuadro.',
     step3: 'Copie el código y péguelo en su sitio web. La mayoría de los creadores de sitios web tienen un bloque de "Insertar" o "HTML" para esto.',
     language: 'Idioma',
+    spots: 'Número de espacios', spotsShow: 'Mostrar', spotsHide: 'Ocultar', // NEW 2026-12-04
+    spotsNote: 'Elija "Ocultar" si prefiere no mostrar cuántos espacios tiene. Las familias igual ven los grupos de edad y las fechas.', // NEW
     preview: 'Ver vista previa',
     badLicense: 'Escriba un número de licencia de 9 dígitos.',
     previewLabel: 'Vista previa',
@@ -84,6 +88,8 @@ const COPY = {
     step2: '選擇方框的語言。',
     step3: '複製代碼，貼到您的網站。大部分網站工具都有「嵌入」或「HTML」區塊可以用。',
     language: '語言',
+    spots: '空位數量', spotsShow: '顯示', spotsHide: '不顯示', // NEW 2026-12-04, needs Oscar's review
+    spotsNote: '如果不想讓人看到有幾個空位，可以選「不顯示」。家長還是會看到收哪個年齡組、什麼時候開始。', // NEW, needs Oscar's review
     preview: '顯示預覽',
     badLicense: '請輸入九位數的執照號碼。',
     previewLabel: '預覽',
@@ -217,6 +223,12 @@ function buildPage(key, cfg) {
                 <option value="zh"${widgetLang === 'zh' ? ' selected' : ''}>中文</option>
               </select>
             </label>
+            <label>${esc(c.spots)}
+              <select id="widget-spots">
+                <option value="show" selected>${esc(c.spotsShow)}</option>
+                <option value="hide">${esc(c.spotsHide)}</option>
+              </select>
+            </label>
             <button class="tool-btn" type="submit">${esc(c.preview)}</button>
           </form>
           <div class="tool-error" id="widget-error" role="alert"></div>
@@ -228,6 +240,7 @@ function buildPage(key, cfg) {
             <p><button class="tool-btn secondary" type="button" id="widget-copy">${esc(c.copy)}</button></p>
           </div>
         </div>
+        <p class="tool-note">${esc(c.spotsNote)}</p>
         <p class="tool-note">${esc(c.widgetNote)}</p>
       </div>
 
@@ -243,14 +256,15 @@ function buildPage(key, cfg) {
     var form = document.getElementById('widget-form');
     var lic = document.getElementById('widget-license');
     var langSel = document.getElementById('widget-lang');
+    var spotsSel = document.getElementById('widget-spots');
     var err = document.getElementById('widget-error');
     var result = document.getElementById('widget-result');
     var preview = document.getElementById('widget-preview');
     var code = document.getElementById('widget-code');
     var copyBtn = document.getElementById('widget-copy');
 
-    function snippet(license, lang) {
-      var attrs = 'data-provider="' + license + '"' + (lang === 'en' ? '' : ' data-lang="' + lang + '"');
+    function snippet(license, lang, hide) {
+      var attrs = 'data-provider="' + license + '"' + (lang === 'en' ? '' : ' data-lang="' + lang + '"') + (hide ? ' data-spots="hide"' : '');
       return '<div id="fcc-vacancy-widget" ' + attrs + '></div>\\n' +
         '<script src="https://familychildcaresf.com/widget.js"></' + 'script>';
     }
@@ -266,17 +280,20 @@ function buildPage(key, cfg) {
       box.id = 'fcc-vacancy-widget';
       box.setAttribute('data-provider', license);
       if (lang !== 'en') box.setAttribute('data-lang', lang);
+      var hide = spotsSel.value === 'hide';
+      if (hide) box.setAttribute('data-spots', 'hide');
       preview.appendChild(box);
       var s = document.createElement('script');
       s.src = '/widget.js?t=' + Date.now();
       preview.appendChild(s);
-      code.value = snippet(license, lang);
+      code.value = snippet(license, lang, hide);
       copyBtn.textContent = S.copy;
       result.hidden = false;
     }
 
     form.addEventListener('submit', function (e) { e.preventDefault(); show(); });
     langSel.addEventListener('change', function () { if (!result.hidden) show(); });
+    spotsSel.addEventListener('change', function () { if (!result.hidden) show(); });
     copyBtn.addEventListener('click', function () {
       code.select();
       var done = function () { copyBtn.textContent = S.copied; };

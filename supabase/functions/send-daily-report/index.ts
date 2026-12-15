@@ -47,6 +47,18 @@ serve(async (req) => {
   }
 })
 
+const AGE_GROUP_LABELS: Record<string, string> = {
+  infant: 'Infant',
+  toddler: 'Toddler',
+  preschool: 'Preschool',
+  school_age: 'School age',
+  multiple: 'Multiple ages',
+}
+
+function escapeHtml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+}
+
 async function getDetailedMetrics(supabase: any, startDate: Date, endDate: Date) {
   const metrics: any = {}
   const sevenDaysOut = new Date(endDate)
@@ -206,7 +218,7 @@ async function getDetailedMetrics(supabase: any, startDate: Date, endDate: Date)
   // === INQUIRIES ===
   const { data: allInquiries } = await supabase
     .from('parent_inquiries')
-    .select('created_at, parent_email, status')
+    .select('created_at, parent_email, status, age_group_interested, provider_id')
     .order('created_at', { ascending: false })
 
   const testPatterns = ['@familychildcaresf.com', 'ryan.tang', 'test', 'demo']
@@ -226,7 +238,17 @@ async function getDetailedMetrics(supabase: any, startDate: Date, endDate: Date)
     newReal24h: newReal24h.length,
     newTest24h: new24h.length - newReal24h.length,
     replied: inquiries.filter((i: any) => i.status === 'replied').length,
-    pending: inquiries.filter((i: any) => i.status === 'pending').length,
+    // Statuses are new / read / replied / archived. 'new' = not yet opened in the provider dashboard.
+    unopened: realInquiries.filter((i: any) => i.status === 'new').length,
+    // No parent names or contact details here: those stay in the provider's own notification.
+    newRealList: newReal24h.map((i: any) => ({
+      time: new Date(i.created_at).toLocaleString('en-US', {
+        timeZone: 'America/Los_Angeles',
+        weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
+      }),
+      provider: providers.find((p: any) => p.id === i.provider_id)?.business_name || 'Unknown provider',
+      ageGroup: AGE_GROUP_LABELS[i.age_group_interested] || i.age_group_interested || 'Age not given',
+    })),
   }
 
   // === TRAFFIC ===
@@ -266,7 +288,9 @@ async function sendDiagnosticReport(apiKey: string, recipient: string, metrics: 
     day: 'numeric',
   })
 
-  const subject = `FamilyChildCareSF Daily Report — ${date.toLocaleDateString()}`
+  const newInquiries = metrics.inquiries.newRealList
+  const newInquiryLabel = `${newInquiries.length} new ${newInquiries.length === 1 ? 'inquiry' : 'inquiries'}`
+  const subject = `${newInquiries.length > 0 ? newInquiryLabel + ' — ' : ''}FamilyChildCareSF Daily Report — ${date.toLocaleDateString()}`
 
   const adminQueueTotal = metrics.intake.totalPending
   const queueColor = adminQueueTotal === 0 ? '#16a34a' : adminQueueTotal > 5 ? '#dc2626' : '#f59e0b'
@@ -286,6 +310,18 @@ async function sendDiagnosticReport(apiKey: string, recipient: string, metrics: 
     </div>
 
     <div style="padding:32px;">
+      ${newInquiries.length > 0 ? `
+      <!-- NEW PARENT INQUIRIES (last 24h) -->
+      <div style="background:#f0fdf4;border-left:4px solid #16a34a;padding:16px;margin-bottom:24px;border-radius:4px;">
+        <h2 style="color:#14532d;font-size:18px;margin:0 0 12px;">${newInquiryLabel} in the last 24 hours</h2>
+        ${newInquiries.map((i: any) => `
+          <div style="background:white;padding:10px 12px;margin-bottom:6px;border-radius:4px;font-size:14px;color:#0f172a;">
+            <strong>${escapeHtml(i.provider)}</strong> · ${escapeHtml(i.ageGroup)}<br>
+            <span style="color:#64748b;font-size:13px;">${i.time}</span>
+          </div>
+        `).join('')}
+      </div>
+      ` : ''}
       <!-- ADMIN QUEUE: the one thing you act on -->
       <div style="background:${queueBg};border-left:4px solid ${queueColor};padding:16px;margin-bottom:24px;border-radius:4px;">
         <h2 style="color:${queueText};font-size:18px;margin:0 0 12px;">Admin Queue — ${adminQueueTotal} open</h2>
@@ -418,7 +454,7 @@ async function sendDiagnosticReport(apiKey: string, recipient: string, metrics: 
           </div>
         </div>
         <div style="margin-top:12px;padding-top:12px;border-top:1px solid #dcfce7;font-size:13px;color:#64748b;">
-          ${metrics.inquiries.replied} replied · ${metrics.inquiries.pending} pending
+          ${metrics.inquiries.replied} marked replied · ${metrics.inquiries.unopened} not yet opened on the site
         </div>
       </div>
 
@@ -460,7 +496,10 @@ async function sendDiagnosticReport(apiKey: string, recipient: string, metrics: 
 
   const text = `
 FamilyChildCareSF Daily Report — ${dateStr}
-
+${newInquiries.length > 0 ? `
+${newInquiryLabel.toUpperCase()} (last 24h)
+${newInquiries.map((i: any) => `- ${i.provider} · ${i.ageGroup} · ${i.time}`).join('\n')}
+` : ''}
 ADMIN QUEUE (${adminQueueTotal} open)
 - Suspicious duplicate intakes: ${metrics.intake.pendingSuspicious}
 - Validation failures: ${metrics.intake.pendingValidation}
@@ -483,7 +522,7 @@ VACANCY HEALTH
 PARENT INQUIRIES
 - Real inquiries: ${metrics.inquiries.totalReal} total (${metrics.inquiries.newReal24h} today)
 - Test inquiries: ${metrics.inquiries.totalTest} total
-- ${metrics.inquiries.replied} replied, ${metrics.inquiries.pending} pending
+- ${metrics.inquiries.replied} marked replied, ${metrics.inquiries.unopened} not yet opened on the site
 
 SITE TRAFFIC (Last 24h)
 - Page views: ${metrics.views.pageViews}

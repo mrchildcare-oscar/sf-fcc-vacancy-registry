@@ -53,6 +53,16 @@ or Chinese wording is always listed under "Needs review" until Oscar signs it of
 - Hidden `?redesign=1` mockup screen (`src/redesign/screens/EligibilityScreen.tsx`) still says "ELFA covers your
   full tuition" with a made-up "$0/mo" and "About $400/mo". Not linked from the site.
 
+## 2026-12-15: daily report email shows new parent inquiries
+Supabase edge function `send-daily-report` only, deployed 10:44; no Vercel deployment. Roll back: redeploy the
+function from commit `0f54667`.
+
+Added: when a non-test inquiry arrived in the last 24 hours, the subject starts with "N new inquiry/inquiries" and a
+box at the top lists provider, age group and Pacific time. No parent names or contact details.
+Fixed: "pending" was always 0 because that status does not exist in `parent_inquiries`. It now counts non-test
+inquiries with status `new`, shown as "not yet opened on the site". "Replied" now reads "marked replied".
+Note: deploy with Supabase CLI v2 (`npx supabase@2`); v3 rejects the `[inbucket]` section in `supabase/config.toml`.
+
 ## 2026-12-04: widget shows the opening day and age groups; providers can hide spot counts
 Prod deployment `dpl_WLRrJWzW2XPdf1qLLRNQ6uw7Pt1t` (commit `1b90edd`, Oscar: "Go to prod"). Roll back to:
 `dpl_6L1kMczqWzWFdUFJkiy9ELGzWQML`.

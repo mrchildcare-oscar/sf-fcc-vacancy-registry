@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ArrowRight, MapPin, Languages as LanguagesIcon, Baby, Clock } from 'lucide-react';
 import { PublicListing, CommunitySnapshot } from '../../types/registry';
+import { openNowListings, countWaitlistOnly } from '../../lib/openingsMap';
 import { getListingFreshness } from '../../lib/vacancyTtl';
 import { getCommunitySnapshots } from '../../lib/supabase';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -92,20 +93,22 @@ export function CommunityInsights({ listings, loading }: CommunityInsightsProps)
   const locale = LOCALE_MAP[language] || 'en-US';
 
   const stats = useMemo(() => {
-    const totalPrograms = listings.length;
-    const totalSpots = listings.reduce((s, l) => s + (l.total_spots_available || 0), 0);
-    const elfa = listings.filter((l) => l.is_elfa_network).length;
+    // Same rule as the map, so every number on the page agrees.
+    const open = openNowListings(listings);
+    const totalPrograms = open.length;
+    const totalSpots = open.reduce((s, l) => s + (l.total_spots_available || 0), 0);
+    const elfa = open.filter((l) => l.is_elfa_network).length;
     const beyondElfa = totalPrograms - elfa;
-    const waitlistOnly = listings.filter((l) => (l.total_spots_available || 0) === 0 && l.waitlist_available).length;
+    const waitlistOnly = countWaitlistOnly(listings);
 
     const byAge = AGE_LABELS.map((a) => ({
       labelKey: a.labelKey,
       subKey: a.subKey,
-      value: listings.reduce((s, l) => s + (l[a.key] || 0), 0),
+      value: open.reduce((s, l) => s + (l[a.key] || 0), 0),
     }));
 
     const neighborhoodMap = new Map<string, number>();
-    for (const l of listings) {
+    for (const l of open) {
       const key = (l.neighborhood && l.neighborhood.trim()) || 'Unlisted';
       neighborhoodMap.set(key, (neighborhoodMap.get(key) || 0) + 1);
     }
@@ -114,7 +117,7 @@ export function CommunityInsights({ listings, loading }: CommunityInsightsProps)
       .sort((a, b) => b.value - a.value);
 
     const languageMap = new Map<string, number>();
-    for (const l of listings) {
+    for (const l of open) {
       for (const lang of l.languages || []) {
         const key = (lang && lang.trim()) || 'Other';
         languageMap.set(key, (languageMap.get(key) || 0) + 1);
@@ -127,7 +130,7 @@ export function CommunityInsights({ listings, loading }: CommunityInsightsProps)
     let fresh = 0;
     let aging = 0;
     let stale = 0;
-    for (const l of listings) {
+    for (const l of open) {
       const f = getListingFreshness(l.last_updated, l.expires_at);
       if (f === 'fresh') fresh++;
       else if (f === 'aging') aging++;

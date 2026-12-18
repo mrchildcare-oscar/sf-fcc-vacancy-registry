@@ -29,12 +29,22 @@ export interface OpeningsByArea {
   total: Count;
 }
 
+const isExpired = (l: PublicListing, now: Date) => !!l.expires_at && new Date(l.expires_at) <= now;
+
+/** The one definition of "open" on /insights: not expired, open today, at least one spot. */
+export function openNowListings(listings: PublicListing[], now: Date = new Date()): PublicListing[] {
+  return listings.filter(l => !isExpired(l, now) && isOpenNow(l, now) && l.total_spots_available > 0);
+}
+
+/** Unexpired listings with a waitlist and no spots. */
+export function countWaitlistOnly(listings: PublicListing[], now: Date = new Date()): number {
+  return listings.filter(l => !isExpired(l, now) && !(l.total_spots_available > 0) && l.waitlist_available).length;
+}
+
 export function countOpenings(listings: PublicListing[], age: AgeFilter, now: Date = new Date()): OpeningsByArea {
   const result: OpeningsByArea = { areas: {}, unplaced: {}, total: { programs: 0, spots: 0 } };
   const group = AGE_GROUPS.find(g => g.value === age);
-  for (const l of listings) {
-    if (l.expires_at && new Date(l.expires_at) <= now) continue;
-    if (!isOpenNow(l, now)) continue;
+  for (const l of openNowListings(listings, now)) {
     const spots = group ? l[group.spots] || 0 : l.total_spots_available;
     if (spots <= 0) continue;
     const value = (l.neighborhood || '').trim();

@@ -35,6 +35,10 @@
     "mapTotal": "Total",
     "mapNone": "No openings posted right now:",
     "mapSource": "Neighborhood boundaries: DataSF",
+    "historyNote": "Past months also include expired and later-opening listings, so don't compare them with today's numbers above.",
+    "historyHint": "Tap a month to see its numbers.",
+    "historyPrograms": "Programs listed",
+    "historyChange": "{change} from {month}",
     "footnote": "Source: familychildcaresf.com provider reports. \"ELFA network\" = providers in the city's Early Learning for All network; \"Beyond ELFA\" = other licensed family child cares reporting here. A program may offer more than one language, so language counts can exceed the program total."
   },
   "audienceBar": {

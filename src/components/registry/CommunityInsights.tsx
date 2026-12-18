@@ -5,6 +5,7 @@ import { openNowListings, countWaitlistOnly } from '../../lib/openingsMap';
 import { getListingFreshness } from '../../lib/vacancyTtl';
 import { getCommunitySnapshots } from '../../lib/supabase';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { HistoryChart } from './HistoryChart';
 
 // Loaded only when /insights is opened: the neighborhood shapes are the bulk of it.
 const OpeningsMap = lazy(() => import('./OpeningsMap'));
@@ -50,40 +51,6 @@ function Section({ icon, title, children }: { icon: ReactNode; title: string; ch
         {title}
       </div>
       <div>{children}</div>
-    </div>
-  );
-}
-
-// Dependency-free sparkline (no chart lib in this project, and one page doesn't justify adding one).
-function Sparkline({ title, points }: { title: string; points: { month: string; value: number }[] }) {
-  const w = 320;
-  const h = 72;
-  const pad = 8;
-  const values = points.map((p) => p.value);
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const span = max - min || 1;
-  const stepX = points.length > 1 ? (w - pad * 2) / (points.length - 1) : 0;
-  const coords = points.map((p, i) => ({
-    x: pad + i * stepX,
-    y: h - pad - ((p.value - min) / span) * (h - pad * 2),
-  }));
-  const path = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
-  const latest = points[points.length - 1];
-  return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-6">
-      <div className="mb-2 flex items-baseline justify-between">
-        <div className="text-sm font-medium text-gray-700">{title}</div>
-        <div className="text-2xl font-bold tabular-nums text-gray-900">{latest.value}</div>
-      </div>
-      <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="h-16 w-full">
-        <path d={path} fill="none" stroke="#14b8a6" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-        {coords.map((c, i) => <circle key={i} cx={c.x} cy={c.y} r={2.5} fill="#14b8a6" />)}
-      </svg>
-      <div className="mt-1 flex justify-between text-xs text-gray-400">
-        <span>{points[0].month}</span>
-        <span>{latest.month}</span>
-      </div>
     </div>
   );
 }
@@ -147,12 +114,6 @@ export function CommunityInsights({ listings, loading }: CommunityInsightsProps)
     return () => { alive = false; };
   }, []);
 
-  const trendPoints = snapshots.map((s) => ({
-    month: new Date(`${s.snapshot_month}T00:00:00`).toLocaleDateString(locale, { month: 'short', year: '2-digit' }),
-    programs: s.programs_with_openings,
-    spots: s.open_spots,
-  }));
-
   const today = new Date().toLocaleDateString(locale, { month: 'long', day: 'numeric', year: 'numeric' });
 
   if (loading) {
@@ -181,9 +142,12 @@ export function CommunityInsights({ listings, loading }: CommunityInsightsProps)
         </div>
 
         {stats.totalPrograms === 0 ? (
-          <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center text-gray-600">
+          <>
+          <div className="mb-8 rounded-2xl border border-gray-200 bg-white p-8 text-center text-gray-600">
             {t('insights.empty')}
           </div>
+          <HistoryChart snapshots={snapshots} />
+          </>
         ) : (
           <>
             <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -202,6 +166,8 @@ export function CommunityInsights({ listings, loading }: CommunityInsightsProps)
             <Suspense fallback={<div className="mb-8 h-96 animate-pulse rounded-2xl bg-gray-200" />}>
               <OpeningsMap listings={listings} />
             </Suspense>
+
+            <HistoryChart snapshots={snapshots} />
 
             <div className="mb-8 rounded-2xl border border-gray-200 bg-white p-6">
               <div className="mb-3 text-sm font-medium text-gray-700">{t('insights.networkSection')}</div>
@@ -256,20 +222,6 @@ export function CommunityInsights({ listings, loading }: CommunityInsightsProps)
             </div>
           </>
         )}
-
-        <div className="mt-8">
-          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">{t('insights.overTime')}</h2>
-          {trendPoints.length < 2 ? (
-            <div className="rounded-2xl border border-dashed border-gray-300 bg-white p-6 text-sm text-gray-500">
-              {t('insights.trendEmpty')}{trendPoints.length === 1 ? ` ${t('insights.trendFirst', { month: trendPoints[0].month })}` : ''}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Sparkline title={t('insights.trendPrograms')} points={trendPoints.map((p) => ({ month: p.month, value: p.programs }))} />
-              <Sparkline title={t('insights.trendSpots')} points={trendPoints.map((p) => ({ month: p.month, value: p.spots }))} />
-            </div>
-          )}
-        </div>
 
         <p className="mt-8 text-xs text-gray-400">{t('insights.footnote')}</p>
       </div>

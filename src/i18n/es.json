@@ -35,6 +35,10 @@
     "mapTotal": "Total",
     "mapNone": "Sin vacantes publicadas en este momento:",
     "mapSource": "Límites de vecindarios: DataSF",
+    "historyNote": "Los meses anteriores también incluyen anuncios vencidos y vacantes futuras, así que no los compare con las cifras de hoy de arriba.",
+    "historyHint": "Toque un mes para ver sus cifras.",
+    "historyPrograms": "Programas en la lista",
+    "historyChange": "{change} desde {month}",
     "footnote": "Fuente: reportes de proveedores en familychildcaresf.com. «Red ELFA» = proveedores en la red Early Learning for All de la ciudad; «Fuera de ELFA» = otros cuidados infantiles familiares con licencia que reportan aquí. Un programa puede ofrecer más de un idioma, por lo que los conteos de idiomas pueden superar el total de programas."
   },
   "audienceBar": {

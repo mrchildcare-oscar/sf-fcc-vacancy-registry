@@ -35,6 +35,10 @@
     "mapTotal": "合計",
     "mapNone": "目前沒有刊登空缺的社區：",
     "mapSource": "社區邊界資料：DataSF",
+    "historyNote": "過去月份的數字，連過期的和之後才開放的也算進去了，所以不要跟上面今天的數字比較。",
+    "historyHint": "點一下月份，就能看到那個月的數字。",
+    "historyPrograms": "刊登中的家庭托兒",
+    "historyChange": "跟{month}比 {change}",
     "footnote": "資料來源：familychildcaresf.com 上家庭托兒者的回報。「ELFA 網絡」指加入本市「全民早期教育計劃」(ELFA) 的家庭托兒；「ELFA 以外」指其他在此回報的持照家庭托兒。一間家庭托兒可能提供多種語言，所以語言的數字加起來可能超過總數。"
   },
   "audienceBar": {

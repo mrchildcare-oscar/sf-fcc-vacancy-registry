@@ -36,6 +36,7 @@
     "mapNone": "目前沒有刊登空缺的社區：",
     "mapSource": "社區邊界資料：DataSF",
     "historyNote": "灰色的月份用的是舊算法，過期的和之後才開放的也算在裡面。",
+    "laterSpotsOne": "另外還有 {count} 個名額之後才開放",
     "laterSpots": "另外還有 {count} 個名額之後才開放",
     "historyHint": "點一下月份，就能看到那個月的數字。",
     "historyPrograms": "刊登中的家庭托兒",

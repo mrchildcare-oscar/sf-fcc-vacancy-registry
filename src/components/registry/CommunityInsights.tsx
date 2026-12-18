@@ -162,7 +162,7 @@ export function CommunityInsights({ listings, loading }: CommunityInsightsProps)
                   {t('insights.openSpots')}{stats.waitlistOnly > 0 ? ` · ${t('insights.waitlistOnly', { count: stats.waitlistOnly })}` : ''}
                 </div>
                 <div className="mt-1 text-sm text-gray-500">
-                  {stats.laterSpots > 0 ? t('insights.laterSpots', { count: stats.laterSpots }) : ''}
+                  {stats.laterSpots > 0 ? t(stats.laterSpots === 1 ? 'insights.laterSpotsOne' : 'insights.laterSpots', { count: stats.laterSpots }) : ''}
                 </div>
               </div>
             </div>

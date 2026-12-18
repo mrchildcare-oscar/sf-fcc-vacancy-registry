@@ -36,6 +36,7 @@
     "mapNone": "No openings posted right now:",
     "mapSource": "Neighborhood boundaries: DataSF",
     "historyNote": "Grey months use an old count that also includes expired and later-opening listings.",
+    "laterSpotsOne": "{count} more spot opens later",
     "laterSpots": "{count} more spots open later",
     "historyHint": "Tap a month to see its numbers.",
     "historyPrograms": "Programs listed",

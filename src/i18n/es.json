@@ -36,6 +36,7 @@
     "mapNone": "Sin vacantes publicadas en este momento:",
     "mapSource": "Límites de vecindarios: DataSF",
     "historyNote": "Los meses en gris usan el conteo anterior, que también incluye anuncios vencidos y vacantes futuras.",
+    "laterSpotsOne": "{count} espacio más se abre más adelante",
     "laterSpots": "{count} espacios más se abren más adelante",
     "historyHint": "Toque un mes para ver sus cifras.",
     "historyPrograms": "Programas en la lista",

@@ -41,6 +41,11 @@ export function countWaitlistOnly(listings: PublicListing[], now: Date = new Dat
   return listings.filter(l => !isExpired(l, now) && !(l.total_spots_available > 0) && l.waitlist_available).length;
 }
 
+/** Spots in unexpired listings that open after today. Not part of any "open" total. */
+export function countLaterSpots(listings: PublicListing[], now: Date = new Date()): number {
+  return listings.filter(l => !isExpired(l, now) && !isOpenNow(l, now)).reduce((n, l) => n + (l.total_spots_available || 0), 0);
+}
+
 export function countOpenings(listings: PublicListing[], age: AgeFilter, now: Date = new Date()): OpeningsByArea {
   const result: OpeningsByArea = { areas: {}, unplaced: {}, total: { programs: 0, spots: 0 } };
   const group = AGE_GROUPS.find(g => g.value === age);

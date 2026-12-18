@@ -1,0 +1,66 @@
+-- DRAFT: NOT APPLIED. Needs Oscar's approval. Live project egaecoxcpwqldktxlmvi.
+-- From the next run (cron: 1st of the month, 09:00 UTC) the monthly snapshot counts the
+-- same way as /insights: not expired, open today, at least one spot.
+-- Saved months are not changed; counting_rule 1 marks them as the old count.
+
+begin;
+
+alter table public.community_snapshots add column counting_rule smallint not null default 1;
+
+create or replace function public.capture_community_snapshot()
+ returns void language plpgsql security definer set search_path to 'public'
+as $function$
+declare
+  v_month date := date_trunc('month', now())::date;
+begin
+  insert into public.community_snapshots (
+    snapshot_month, captured_at, counting_rule,
+    programs_with_openings, open_spots, waitlist_only,
+    elfa_programs, beyond_elfa_programs,
+    spots_by_age, programs_by_neighborhood, programs_by_language, freshness
+  )
+  with live as (
+    select * from public.public_listings where expires_at > now()
+  ), open as (
+    select * from live
+    where total_spots_available > 0 and available_date <= (now() at time zone 'America/Los_Angeles')::date
+  )
+  select
+    v_month, now(), 2,
+    count(*),
+    coalesce(sum(total_spots_available), 0),
+    (select count(*) from live where total_spots_available = 0 and waitlist_available),
+    count(*) filter (where is_elfa_network),
+    count(*) filter (where not is_elfa_network),
+    jsonb_build_object(
+      'infant',     coalesce(sum(infant_spots), 0),
+      'toddler',    coalesce(sum(toddler_spots), 0),
+      'preschool',  coalesce(sum(preschool_spots), 0),
+      'school_age', coalesce(sum(school_age_spots), 0)
+    ),
+    coalesce((select jsonb_object_agg(nb, c) from (
+      select coalesce(nullif(trim(neighborhood), ''), 'Unlisted') as nb, count(*) as c from open group by 1) t), '{}'::jsonb),
+    coalesce((select jsonb_object_agg(lang, c) from (
+      select jsonb_array_elements_text(languages) as lang, count(*) as c from open group by 1) t), '{}'::jsonb),
+    jsonb_build_object(
+      'fresh', count(*) filter (where last_updated >  now() - interval '14 days'),
+      'aging', count(*) filter (where last_updated <= now() - interval '14 days' and last_updated > now() - interval '30 days'),
+      'stale', count(*) filter (where last_updated <= now() - interval '30 days')
+    )
+  from open
+  on conflict (snapshot_month) do update set
+    captured_at              = excluded.captured_at,
+    counting_rule            = excluded.counting_rule,
+    programs_with_openings   = excluded.programs_with_openings,
+    open_spots               = excluded.open_spots,
+    waitlist_only            = excluded.waitlist_only,
+    elfa_programs            = excluded.elfa_programs,
+    beyond_elfa_programs     = excluded.beyond_elfa_programs,
+    spots_by_age             = excluded.spots_by_age,
+    programs_by_neighborhood = excluded.programs_by_neighborhood,
+    programs_by_language     = excluded.programs_by_language,
+    freshness                = excluded.freshness;
+end;
+$function$;
+
+commit;

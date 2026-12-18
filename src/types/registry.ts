@@ -125,6 +125,8 @@ export interface PublicListing {
 
 // Monthly aggregate snapshot for the Community Insights trend view (community_snapshots table)
 export interface CommunitySnapshot {
+  /** 1 = old count (includes expired and later-opening); 2 = same rule as the live numbers. Absent means 1. */
+  counting_rule?: number;
   snapshot_month: string;
   captured_at: string;
   programs_with_openings: number;

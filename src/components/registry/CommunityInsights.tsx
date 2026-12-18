@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ArrowRight, MapPin, Languages as LanguagesIcon, Baby, Clock } from 'lucide-react';
 import { PublicListing, CommunitySnapshot } from '../../types/registry';
-import { openNowListings, countWaitlistOnly } from '../../lib/openingsMap';
+import { openNowListings, countWaitlistOnly, countLaterSpots } from '../../lib/openingsMap';
 import { getListingFreshness } from '../../lib/vacancyTtl';
 import { getCommunitySnapshots } from '../../lib/supabase';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -67,6 +67,7 @@ export function CommunityInsights({ listings, loading }: CommunityInsightsProps)
     const elfa = open.filter((l) => l.is_elfa_network).length;
     const beyondElfa = totalPrograms - elfa;
     const waitlistOnly = countWaitlistOnly(listings);
+    const laterSpots = countLaterSpots(listings);
 
     const byAge = AGE_LABELS.map((a) => ({
       labelKey: a.labelKey,
@@ -104,7 +105,7 @@ export function CommunityInsights({ listings, loading }: CommunityInsightsProps)
       else stale++;
     }
 
-    return { totalPrograms, totalSpots, elfa, beyondElfa, waitlistOnly, byAge, byNeighborhood, byLanguage, freshness: { fresh, aging, stale } };
+    return { totalPrograms, totalSpots, elfa, beyondElfa, waitlistOnly, laterSpots, byAge, byNeighborhood, byLanguage, freshness: { fresh, aging, stale } };
   }, [listings]);
 
   const [snapshots, setSnapshots] = useState<CommunitySnapshot[]>([]);
@@ -159,6 +160,9 @@ export function CommunityInsights({ listings, loading }: CommunityInsightsProps)
                 <div className="text-4xl font-bold tabular-nums text-gray-900">{stats.totalSpots}</div>
                 <div className="mt-1 text-sm text-gray-600">
                   {t('insights.openSpots')}{stats.waitlistOnly > 0 ? ` · ${t('insights.waitlistOnly', { count: stats.waitlistOnly })}` : ''}
+                </div>
+                <div className="mt-1 text-sm text-gray-500">
+                  {stats.laterSpots > 0 ? t('insights.laterSpots', { count: stats.laterSpots }) : ''}
                 </div>
               </div>
             </div>

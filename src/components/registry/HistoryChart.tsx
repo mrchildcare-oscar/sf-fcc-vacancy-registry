@@ -10,6 +10,8 @@ type Measure = 'open_spots' | 'programs_with_openings';
 const LOCALE_MAP: Record<string, string> = { en: 'en-US', es: 'es-ES', 'zh-TW': 'zh-TW' };
 const CHART_PX = 160;
 
+const isOld = (s: CommunitySnapshot) => (s.counting_rule ?? 1) < 2;
+
 export function HistoryChart({ snapshots: saved }: { snapshots: CommunitySnapshot[] }) {
   // Finished months only: the month in progress (San Francisco time) is left out.
   const thisMonth = `${new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' }).slice(0, 7)}-01`;
@@ -54,7 +56,8 @@ export function HistoryChart({ snapshots: saved }: { snapshots: CommunitySnapsho
   ];
 
   const change = (key: Measure) => {
-    if (!previous) return null;
+    // Never subtract across the two counting rules.
+    if (!previous || isOld(previous) !== isOld(month)) return null;
     const diff = month[key] - previous[key];
     const text = diff > 0 ? `▲ ${diff}` : diff < 0 ? `▼ ${-diff}` : '＝';
     return (
@@ -67,7 +70,7 @@ export function HistoryChart({ snapshots: saved }: { snapshots: CommunitySnapsho
   return (
     <section className="mb-8 rounded-2xl border border-gray-200 bg-white p-4 sm:p-6">
       <h2 className="text-lg font-bold text-gray-900">{t('insights.overTime')}</h2>
-      <p className="mt-1 text-sm text-gray-600">{t('insights.historyNote')}</p>
+      {snapshots.some(isOld) && <p className="mt-1 text-sm text-gray-600">{t('insights.historyNote')}</p>}
 
       <div className="mt-4 grid grid-cols-2 gap-2">
         {measures.map(m => (
@@ -102,7 +105,7 @@ export function HistoryChart({ snapshots: saved }: { snapshots: CommunitySnapsho
               <span className="flex w-full flex-col items-center justify-end" style={{ height: CHART_PX + 20 }}>
                 <span className="text-sm font-bold tabular-nums text-gray-900">{s[measure]}</span>
                 <span
-                  className={`w-full max-w-12 rounded-t-md ${i === index ? 'bg-teal-700' : 'bg-teal-400'}`}
+                  className={`w-full max-w-12 rounded-t-md ${isOld(s) ? (i === index ? 'bg-gray-600' : 'bg-gray-300') : i === index ? 'bg-teal-700' : 'bg-teal-400'}`}
                   style={{ height: (s[measure] / max) * CHART_PX }}
                 />
               </span>

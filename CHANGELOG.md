@@ -53,6 +53,14 @@ or Chinese wording is always listed under "Needs review" until Oscar signs it of
 - Hidden `?redesign=1` mockup screen (`src/redesign/screens/EligibilityScreen.tsx`) still says "ELFA covers your
   full tuition" with a made-up "$0/mo" and "About $400/mo". Not linked from the site.
 
+## 2026-12-18: openings map and tappable history on /insights
+Prod deployment `dpl_5vWuVuwbifjbrmzvFGCN17JMffFo` (commit `b2fb02c`). Roll back to: `dpl_WLRrJWzW2XPdf1qLLRNQ6uw7Pt1t`.
+
+Added: neighborhood map of spots open now with an age filter (boundaries: DataSF `gfpk-269f`); monthly history as tappable bars, finished months only; separate line for spots opening later.
+Changed: the whole page counts only unexpired listings open today with at least one spot (was 39 programs / 141 spots, now 23 / 82 on the same data).
+Database (live, same day): confirmation tokens locked and provider approval/verification/organization fields made read-only to accounts (`docs/security/2026-12-17-token-and-fields.sql`); monthly snapshot moved to month end with the same counting rule (`docs/security/2026-12-18-monthly-count.sql`).
+Needs review: nothing new in es/zh-TW (Oscar approved the wording 2026-12-18). Open: digest email still says "this month"; neighborhood merges on the map are a judgment call.
+
 ## 2026-12-15: daily report email shows new parent inquiries
 Supabase edge function `send-daily-report` only, deployed 10:44; no Vercel deployment. Roll back: redeploy the
 function from commit `0f54667`.

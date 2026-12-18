@@ -27,6 +27,14 @@
     "trendFirst": "First snapshot: {month}.",
     "trendPrograms": "Programs with openings",
     "trendSpots": "Open spots",
+    "mapTitle": "Open spots by neighborhood",
+    "mapNote": "Only spots open now. Spots that open later are not counted.",
+    "mapHint": "Tap a neighborhood on the map or in the list below.",
+    "mapUnassigned": "Areas not on our neighborhood list",
+    "mapNotOnMap": "Not shown on the map",
+    "mapTotal": "Total",
+    "mapNone": "No openings posted right now:",
+    "mapSource": "Neighborhood boundaries: DataSF",
     "footnote": "Source: familychildcaresf.com provider reports. \"ELFA network\" = providers in the city's Early Learning for All network; \"Beyond ELFA\" = other licensed family child cares reporting here. A program may offer more than one language, so language counts can exceed the program total."
   },
   "audienceBar": {

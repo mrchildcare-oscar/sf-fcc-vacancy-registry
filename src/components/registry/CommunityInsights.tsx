@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ArrowRight, MapPin, Languages as LanguagesIcon, Baby, Clock } from 'lucide-react';
 import { PublicListing, CommunitySnapshot } from '../../types/registry';
 import { getListingFreshness } from '../../lib/vacancyTtl';
 import { getCommunitySnapshots } from '../../lib/supabase';
 import { useLanguage } from '../../i18n/LanguageContext';
+
+// Loaded only when /insights is opened: the neighborhood shapes are the bulk of it.
+const OpeningsMap = lazy(() => import('./OpeningsMap'));
 
 interface CommunityInsightsProps {
   listings: PublicListing[];
@@ -192,6 +195,10 @@ export function CommunityInsights({ listings, loading }: CommunityInsightsProps)
                 </div>
               </div>
             </div>
+
+            <Suspense fallback={<div className="mb-8 h-96 animate-pulse rounded-2xl bg-gray-200" />}>
+              <OpeningsMap listings={listings} />
+            </Suspense>
 
             <div className="mb-8 rounded-2xl border border-gray-200 bg-white p-6">
               <div className="mb-3 text-sm font-medium text-gray-700">{t('insights.networkSection')}</div>

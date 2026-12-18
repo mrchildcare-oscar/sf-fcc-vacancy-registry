@@ -27,6 +27,14 @@
     "trendFirst": "Primera instantánea: {month}.",
     "trendPrograms": "Programas con vacantes",
     "trendSpots": "Espacios disponibles",
+    "mapTitle": "Espacios disponibles por vecindario",
+    "mapNote": "Solo espacios disponibles ahora. No se cuentan los que se abren más adelante.",
+    "mapHint": "Toque un vecindario en el mapa o en la lista de abajo.",
+    "mapUnassigned": "Zonas que no están en nuestra lista de vecindarios",
+    "mapNotOnMap": "No aparecen en el mapa",
+    "mapTotal": "Total",
+    "mapNone": "Sin vacantes publicadas en este momento:",
+    "mapSource": "Límites de vecindarios: DataSF",
     "footnote": "Fuente: reportes de proveedores en familychildcaresf.com. «Red ELFA» = proveedores en la red Early Learning for All de la ciudad; «Fuera de ELFA» = otros cuidados infantiles familiares con licencia que reportan aquí. Un programa puede ofrecer más de un idioma, por lo que los conteos de idiomas pueden superar el total de programas."
   },
   "audienceBar": {

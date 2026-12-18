@@ -10,7 +10,10 @@ type Measure = 'open_spots' | 'programs_with_openings';
 const LOCALE_MAP: Record<string, string> = { en: 'en-US', es: 'es-ES', 'zh-TW': 'zh-TW' };
 const CHART_PX = 160;
 
-export function HistoryChart({ snapshots }: { snapshots: CommunitySnapshot[] }) {
+export function HistoryChart({ snapshots: saved }: { snapshots: CommunitySnapshot[] }) {
+  // Finished months only: the month in progress (San Francisco time) is left out.
+  const thisMonth = `${new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' }).slice(0, 7)}-01`;
+  const snapshots = saved.filter(s => s.snapshot_month < thisMonth);
   const { t, language } = useLanguage();
   const locale = LOCALE_MAP[language] || 'en-US';
   const [measure, setMeasure] = useState<Measure>('open_spots');

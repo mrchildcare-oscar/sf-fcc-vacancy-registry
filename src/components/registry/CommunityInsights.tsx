@@ -8,7 +8,8 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { HistoryChart } from './HistoryChart';
 
 // Loaded only when /insights is opened: the neighborhood shapes are the bulk of it.
-const OpeningsMap = lazy(() => import('./OpeningsMap'));
+// If the chunk fails to load (e.g. a tab left open across a deploy), drop the map, not the whole site.
+const OpeningsMap = lazy(() => import('./OpeningsMap').catch(() => ({ default: (_: { listings: PublicListing[] }) => <></> })));
 
 interface CommunityInsightsProps {
   listings: PublicListing[];

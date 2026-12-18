@@ -1,4 +1,4 @@
--- DRAFT: NOT APPLIED. Needs Oscar's approval. Live project egaecoxcpwqldktxlmvi.
+-- APPLIED 2026-12-18 to live project egaecoxcpwqldktxlmvi with Oscar's approval. Undo: 2026-12-18-monthly-count-UNDO.sql
 -- Counts at month's end: cron moves to 06:59 UTC on the 1st (10:59 p.m. Pacific on the last day;
 -- 11:59 p.m. in summer) and files the row under the month that just ended. The count matches
 -- /insights: not expired, open today, at least one spot. The digest still sends at 10:00 UTC.
